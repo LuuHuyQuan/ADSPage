@@ -9,8 +9,8 @@ const vietnamese = {
   settings: {
     brand: 'FagePage',
     logo: '',
-    seoTitle: 'FagePage | Hỗ trợ Facebook, TikTok và quảng cáo',
-    seoDescription: 'Hỗ trợ khôi phục tài khoản Facebook, TikTok, chạy quảng cáo và xây dựng thương hiệu trên mạng xã hội.',
+    seoTitle: 'FagePage | Hỗ trợ Facebook, Instagram, TikTok và quảng cáo',
+    seoDescription: 'Hỗ trợ khôi phục tài khoản Facebook, Instagram, TikTok, chạy quảng cáo và xây dựng thương hiệu trên mạng xã hội.',
     phone: '0000 000 000',
     zalo: '0000000000',
     email: 'lienhe@example.com',
@@ -26,7 +26,7 @@ const vietnamese = {
   },
   hero: {
     slides: [
-      { image: photo('1746014600803-a7adbabab013', 1600), focus: 'center', title: 'Tài khoản bị khóa?', highlight: 'Gửi chúng tôi xem giúp.', description: 'Hỗ trợ khôi phục Facebook, TikTok bị khóa hoặc bị chiếm quyền. Một người theo việc của bạn từ lúc tiếp nhận đến khi xong.' },
+      { image: photo('1746014600803-a7adbabab013', 1600), focus: 'center', title: 'Tài khoản bị khóa?', highlight: 'Gửi chúng tôi xem giúp.', description: 'Hỗ trợ khôi phục Facebook, Instagram, TikTok bị khóa hoặc bị chiếm quyền. Một người theo việc của bạn từ lúc tiếp nhận đến khi xong.' },
       { image: photo('1759393851752-47a6ced4f604', 1600), focus: 'center', title: 'Quay video và chạy', highlight: 'quảng cáo TikTok', description: 'Chúng tôi lên kịch bản, đến quay tại cửa hàng của bạn, dựng video rồi chạy quảng cáo.' },
       { image: photo('1770013413878-2530e2c3d82b', 1600), focus: 'center', title: 'Quảng cáo Facebook', highlight: 'cho cửa hàng và dịch vụ', description: 'Chạy theo tin nhắn, đơn hàng hoặc số điện thoại khách để lại. Hằng tuần bạn biết đã chi bao nhiêu và có bao nhiêu khách.' },
       { image: photo('1599658880436-c61792e70672', 1600), focus: 'center', title: 'Có người theo tài khoản', highlight: 'quảng cáo cho bạn mỗi ngày', description: 'Bạn nhắn trực tiếp với người đang chạy quảng cáo, không phải qua tổng đài.' },
@@ -38,8 +38,8 @@ const vietnamese = {
     visible: true,
     items: [
       { title: 'Mở khóa Facebook', text: 'Checkpoint, vô hiệu hóa, bị hack' },
-      { title: 'Mở khóa TikTok', text: 'Lấy lại quyền truy cập' },
-      { title: 'Chạy quảng cáo', text: 'Facebook, TikTok, Google' },
+      { title: 'Mở khóa Instagram, TikTok', text: 'Lấy lại quyền truy cập' },
+      { title: 'Chạy quảng cáo', text: 'Facebook, Instagram, TikTok, Google' },
       { title: 'SEO website', text: 'Tối ưu để khách tìm thấy bạn' },
     ],
   },
@@ -58,10 +58,11 @@ const vietnamese = {
   ads: {
     visible: true,
     title: 'Chạy quảng cáo ở đâu thì hợp?',
-    description: 'Tùy bạn bán gì. Dưới đây là ba kênh chúng tôi nhận chạy.',
+    description: 'Tùy bạn bán gì. Dưới đây là bốn kênh chúng tôi nhận chạy.',
     items: [
       { title: 'Facebook Ads', image: photo('1784729553996-1cdaf53711a4'), text: 'Tìm đúng người dựa trên sở thích, hành vi và những ai đã từng tương tác với bạn.', points: 'Quảng cáo tin nhắn đổ về Messenger, Zalo\nQuảng cáo chuyển đổi trên website\nTiếp cận lại người đã xem sản phẩm\nThử nhiều mẫu nội dung cùng lúc', goodFor: 'cửa hàng, dịch vụ địa phương, sản phẩm cần tư vấn.' },
       { title: 'TikTok Ads', image: photo('1795786492110-f77db7a49643'), text: 'Video ngắn, tự nhiên, trông giống nội dung người dùng vẫn xem hằng ngày.', points: 'Kịch bản ba giây đầu giữ chân người xem\nQuay dựng video tại cửa hàng của bạn\nĐẩy mạnh video đang có tương tác tốt\nQuảng cáo cho TikTok Shop', goodFor: 'thời trang, mỹ phẩm, đồ ăn, sản phẩm dễ trình diễn.' },
+      { title: 'Instagram Ads', image: photo('1694612896095-7dfc4a6b2cc7'), text: 'Hình ảnh và video đẹp, hiện trên bảng tin, Story và Reels của đúng nhóm khách bạn cần.', points: 'Chụp ảnh, quay Reels cho sản phẩm\nQuảng cáo dẫn về tin nhắn Instagram hoặc website\nTiếp cận lại người đã xem trang của bạn\nChạy chung ngân sách với Facebook khi phù hợp', goodFor: 'thời trang, làm đẹp, quán ăn, cà phê, đồ trang trí.' },
       { title: 'Google Ads', image: photo('1593437955835-fc8c51725430'), text: 'Xuất hiện đúng lúc khách đang gõ tìm thứ bạn bán.', points: 'Quảng cáo tìm kiếm theo từ khóa có ý định mua\nLoại trừ từ khóa gây lãng phí\nĐo cuộc gọi và biểu mẫu\nKết hợp SEO cho kết quả lâu dài', goodFor: 'dịch vụ cần gấp, sản phẩm giá trị cao, doanh nghiệp B2B.' },
     ],
   },
@@ -91,10 +92,12 @@ const vietnamese = {
     title: 'Dịch vụ',
     description: 'Chọn dịch vụ để xem chi tiết, hoặc gõ vấn đề bạn đang gặp.',
     items: [
-      { title: 'Mở khóa tài khoản', text: 'Khôi phục tài khoản Facebook, TikTok bị vô hiệu hóa, dính checkpoint hoặc bị chiếm quyền.', details: 'Chúng tôi kiểm tra tình trạng tài khoản, xác định lý do bị khóa rồi hướng dẫn bạn chuẩn bị giấy tờ và gửi kháng nghị đúng quy trình của nền tảng.', image: photo('1762330462311-f75969906e16', 900), includes: 'Đánh giá khả năng khôi phục trước khi nhận việc\nHồ sơ và nội dung kháng nghị\nHướng dẫn bảo mật để không bị mất lại' },
+      { title: 'Mở khóa tài khoản', text: 'Khôi phục tài khoản Facebook, Instagram, TikTok bị vô hiệu hóa, dính checkpoint hoặc bị chiếm quyền.', details: 'Chúng tôi kiểm tra tình trạng tài khoản, xác định lý do bị khóa rồi hướng dẫn bạn chuẩn bị giấy tờ và gửi kháng nghị đúng quy trình của nền tảng.', image: photo('1762330462311-f75969906e16', 900), includes: 'Đánh giá khả năng khôi phục trước khi nhận việc\nHồ sơ và nội dung kháng nghị\nHướng dẫn bảo mật để không bị mất lại' },
       { title: 'Quảng cáo Facebook', text: 'Thiết lập và tối ưu chiến dịch theo tin nhắn, đơn hàng hoặc khách tiềm năng.', details: 'Bao gồm nghiên cứu khách hàng, viết nội dung, thiết kế mẫu quảng cáo, cài đặt đo lường và tối ưu hằng ngày.', image: photo('1563986768494-4dee2763ff3f', 900), includes: 'Nghiên cứu khách hàng và đối thủ\nNội dung, hình ảnh cho từng nhóm quảng cáo\nCài đặt đo lường\nBáo cáo mỗi tuần' },
       { title: 'Quảng cáo TikTok', text: 'Sản xuất video ngắn và phân phối đến đúng nhóm người xem.', details: 'Lên kịch bản, quay dựng video ngắn và chạy quảng cáo để đưa nội dung đến khách hàng phù hợp.', image: photo('1646446855655-451a3a8f19b6', 900), includes: 'Kịch bản và quay dựng video ngắn\nThử nhiều mẫu mở đầu khác nhau\nTối ưu chi phí theo mục tiêu' },
-      { title: 'Gian hàng Shopee', text: 'Dựng gian hàng, tối ưu từ khóa, hình ảnh và mô tả sản phẩm.', details: 'Thiết kế gian hàng, chuẩn hóa danh mục và tối ưu trang sản phẩm để dễ được tìm thấy hơn.', image: photo('1648747067192-790595bc6d5e', 900), includes: 'Thiết kế gian hàng\nBộ từ khóa cho từng sản phẩm\nẢnh và mô tả theo chuẩn sàn' },
+      { title: 'Quảng cáo Instagram', text: 'Chụp ảnh, quay Reels và chạy quảng cáo trên bảng tin, Story, Reels.', details: 'Chúng tôi sắp xếp lại trang Instagram của bạn, làm hình ảnh và Reels, rồi chạy quảng cáo để khách nhắn tin hoặc vào website.', image: photo('1615494487949-f5f68968330e', 900), includes: 'Hình ảnh và Reels cho sản phẩm\nQuảng cáo trên bảng tin, Story và Reels\nBáo cáo mỗi tuần' },
+      { title: 'Mở khóa Instagram', text: 'Khôi phục Instagram bị vô hiệu hóa, bị hack, mất email hoặc số điện thoại đăng nhập.', details: 'Chúng tôi xem thông báo của Instagram, xác định lý do rồi giúp bạn xác minh chính chủ và gửi yêu cầu xem xét lại qua kênh chính thức. Quyết định cuối cùng do Instagram đưa ra.', image: '', includes: 'Đánh giá khả năng khôi phục trước khi nhận việc\nHướng dẫn xác minh chính chủ\nBật xác thực hai lớp sau khi lấy lại tài khoản' },
+      { title: 'Gian hàng Shopee', text: 'Dựng gian hàng, tối ưu từ khóa, hình ảnh và mô tả sản phẩm.', details: 'Thiết kế gian hàng, chuẩn hóa danh mục và tối ưu trang sản phẩm để dễ được tìm thấy hơn.', image: '', includes: 'Thiết kế gian hàng\nBộ từ khóa cho từng sản phẩm\nẢnh và mô tả theo chuẩn sàn' },
       { title: 'Hỗ trợ tick xanh', text: 'Tư vấn hồ sơ xác minh cho trang cá nhân, Fanpage, Instagram và TikTok.', details: 'Rà soát điều kiện, chuẩn bị hồ sơ và hướng dẫn đăng ký xác minh chính chủ. Quyết định cuối cùng thuộc về nền tảng.', image: '', includes: 'Kiểm tra điều kiện\nChuẩn bị hồ sơ\nHướng dẫn đăng ký chính chủ' },
       { title: 'Xử lý tài khoản giả mạo', text: 'Báo cáo tài khoản mạo danh hoặc vi phạm bản quyền của bạn.', details: 'Thu thập bằng chứng và gửi báo cáo mạo danh, bản quyền qua kênh chính thức của Facebook và TikTok.', image: '', includes: 'Thu thập bằng chứng\nGửi báo cáo qua kênh chính thức\nTheo dõi đến khi có kết quả' },
       { title: 'Mở lại giỏ hàng TikTok', text: 'Xử lý lỗi mất giỏ hàng và kháng nghị vi phạm TikTok Shop.', details: 'Kiểm tra lỗi vi phạm, chuẩn bị nội dung kháng nghị và hướng dẫn cách tránh lặp lại.', image: '', includes: 'Kiểm tra lỗi vi phạm\nNội dung kháng nghị\nDanh sách việc cần tránh' },
@@ -117,7 +120,7 @@ const vietnamese = {
   stats: {
     visible: false,
     items: [
-      { value: '10', label: 'nhóm dịch vụ cho mạng xã hội và quảng cáo' },
+      { value: '12', label: 'nhóm dịch vụ cho mạng xã hội và quảng cáo' },
       { value: '4', label: 'bước làm việc rõ ràng, dễ theo dõi' },
       { value: '7/7', label: 'ngày trong tuần đều có người trả lời' },
       { value: '0đ', label: 'phí kiểm tra và tư vấn ban đầu' },

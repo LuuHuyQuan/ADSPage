@@ -1,15 +1,15 @@
 // Bản tiếng Anh của default-content.js, cùng cấu trúc và cùng thứ tự các mục.
 export const english = {
   settings: {
-    seoTitle: 'FagePage | Facebook, TikTok and advertising support',
-    seoDescription: 'Help recovering Facebook and TikTok accounts, running ads and building your brand on social media.',
+    seoTitle: 'FagePage | Facebook, Instagram, TikTok and advertising support',
+    seoDescription: 'Help recovering Facebook, Instagram and TikTok accounts, running ads and building your brand on social media.',
     address: 'Hanoi, Vietnam',
     hours: '8 am to 10 pm, every day',
     disclaimer: 'We are an independent service provider, not affiliated with Meta, TikTok or Google. Platform names and logos belong to their respective owners.',
   },
   hero: {
     slides: [
-      { title: 'Account locked?', highlight: 'Send it to us for a look.', description: 'We help recover Facebook and TikTok accounts that were locked or taken over. One person follows your case from start to finish.' },
+      { title: 'Account locked?', highlight: 'Send it to us for a look.', description: 'We help recover Facebook, Instagram and TikTok accounts that were locked or taken over. One person follows your case from start to finish.' },
       { title: 'Video production and', highlight: 'TikTok advertising', description: 'We write the script, film at your shop, edit the video and run the ads.' },
       { title: 'Facebook advertising', highlight: 'for shops and services', description: 'Run for messages, orders or phone numbers. Every week you know what was spent and how many customers came.' },
       { title: 'Someone looks after', highlight: 'your ad account every day', description: 'You message the person running your ads directly, not a call centre.' },
@@ -19,8 +19,8 @@ export const english = {
   },
   highlights: { items: [
     { title: 'Facebook recovery', text: 'Checkpoints, disabled or hacked' },
-    { title: 'TikTok recovery', text: 'Get your access back' },
-    { title: 'Advertising', text: 'Facebook, TikTok, Google' },
+    { title: 'Instagram and TikTok recovery', text: 'Get your access back' },
+    { title: 'Advertising', text: 'Facebook, Instagram, TikTok, Google' },
     { title: 'Website SEO', text: 'So customers can find you' },
   ] },
   compare: {
@@ -35,9 +35,11 @@ export const english = {
     title: 'Services',
     description: 'Pick a service for details, or type the problem you are facing.',
     items: [
-      { title: 'Account recovery', text: 'Recover Facebook and TikTok accounts that were disabled, stuck at a checkpoint or taken over.', details: 'We check the account, find out why it was locked, then help you prepare documents and appeal through the platform’s own process.', includes: 'An honest assessment before we take the case\nDocuments and appeal text\nSecurity guidance so it doesn’t happen again' },
+      { title: 'Account recovery', text: 'Recover Facebook, Instagram and TikTok accounts that were disabled, stuck at a checkpoint or taken over.', details: 'We check the account, find out why it was locked, then help you prepare documents and appeal through the platform’s own process.', includes: 'An honest assessment before we take the case\nDocuments and appeal text\nSecurity guidance so it doesn’t happen again' },
       { title: 'Facebook ads', text: 'Campaigns set up and optimised for messages, orders or leads.', details: 'Covers audience research, copywriting, ad design, tracking setup and daily optimisation.', includes: 'Customer and competitor research\nCopy and visuals for each ad group\nTracking setup\nA report every week' },
       { title: 'TikTok ads', text: 'Short videos produced and shown to the right viewers.', details: 'We script, film and edit short videos, then advertise them to the customers who fit.', includes: 'Scripts, filming and editing\nSeveral openings tested against each other\nCosts optimised to your goal' },
+      { title: 'Instagram ads', text: 'Photos, Reels and ads in the feed, Stories and Reels.', details: 'We tidy up your Instagram profile, produce photos and Reels, then run ads that lead customers to message you or visit your website.', includes: 'Product photos and Reels\nAds in the feed, Stories and Reels\nA report every week' },
+      { title: 'Instagram recovery', text: 'Recover Instagram accounts that were disabled, hacked or lost their login email or phone number.', details: 'We read the notice from Instagram, find the reason, then help you verify ownership and request a review through the official channel. Instagram makes the final decision.', includes: 'An honest assessment before we take the case\nHelp verifying ownership\nTwo-factor authentication once you are back in' },
       { title: 'Shopee store', text: 'Store setup, keywords, product photos and descriptions.', details: 'We design the store, tidy up categories and optimise product pages so they are easier to find.', includes: 'Store design\nKeywords for each product\nPhotos and descriptions that meet Shopee’s guidelines' },
       { title: 'Verified badge support', text: 'Verification advice for profiles, Pages, Instagram and TikTok.', details: 'We review eligibility, prepare documents and guide you through applying as the rightful owner. The platform makes the final decision.', includes: 'Eligibility check\nDocument preparation\nStep-by-step application guidance' },
       { title: 'Impersonation reports', text: 'Report accounts that impersonate you or infringe your copyright.', details: 'We collect evidence and file impersonation or copyright reports through Facebook’s and TikTok’s official channels.', includes: 'Evidence collection\nReports through official channels\nFollow-up until there is a result' },
@@ -59,10 +61,11 @@ export const english = {
   },
   ads: {
     title: 'Where should you advertise?',
-    description: 'It depends on what you sell. These are the three channels we run.',
+    description: 'It depends on what you sell. These are the four channels we run.',
     items: [
       { title: 'Facebook Ads', text: 'Reach the right people by interests, behaviour and past interactions with you.', points: 'Message ads to Messenger and Zalo\nWebsite conversion ads\nRetargeting for people who viewed a product\nSeveral creatives tested at once', goodFor: 'shops, local services, products that need advice.' },
       { title: 'TikTok Ads', text: 'Short, natural videos that look like what people already watch every day.', points: 'Three-second hooks that keep viewers watching\nFilming at your own shop\nBoosting videos that already perform well\nAds for TikTok Shop', goodFor: 'fashion, cosmetics, food, anything easy to demonstrate.' },
+      { title: 'Instagram Ads', text: 'Good-looking photos and videos in the feed, Stories and Reels of the customers you want.', points: 'Product photos and Reels made for you\nAds leading to Instagram messages or your website\nRetargeting for people who viewed your profile\nOne budget shared with Facebook when it makes sense', goodFor: 'fashion, beauty, restaurants, cafés, home decor.' },
       { title: 'Google Ads', text: 'Show up just as customers search for what you sell.', points: 'Search ads on keywords with buying intent\nExcluding keywords that waste budget\nCall and form tracking\nPaired with SEO for lasting results', goodFor: 'urgent services, high-value products, B2B companies.' },
     ],
   },
@@ -86,7 +89,7 @@ export const english = {
     ],
   },
   stats: { items: [
-    { value: '10', label: 'social media and advertising services' },
+    { value: '12', label: 'social media and advertising services' },
     { value: '4', label: 'clear steps you can follow' },
     { value: '7/7', label: 'days a week with someone to reply' },
     { value: 'Free', label: 'first check and advice' },

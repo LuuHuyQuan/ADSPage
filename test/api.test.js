@@ -125,7 +125,7 @@ test('localize dùng tiếng Việt khi chưa dịch', () => {
 test('trang /en có tiêu đề tiếng Anh và liên kết hai ngôn ngữ', async (t) => {
   const { renderHtml, call } = await start(t);
   const html = renderHtml('<html lang="vi"><title>__TITLE__</title><!--languages-->', { lang: 'en', origin: 'https://a.vn"' });
-  assert.match(html, /<html lang="en"><title>FagePage \| Facebook, TikTok and/);
+  assert.match(html, /<html lang="en"><title>FagePage \| Facebook, Instagram, TikTok and/);
   assert.match(html, /hreflang="en" href="https:\/\/a\.vn&quot;\/en"/);
   assert.match((await call('POST', '/api/contact', { name: '', lang: 'en' })).body.error, /enter your name/);
 });

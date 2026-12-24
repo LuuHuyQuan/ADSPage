@@ -11,7 +11,7 @@ export default function Channels({ data }) {
         <div className="head"><h2 data-fx="">{data.title}</h2><p>{data.description}</p></div>
         <div className="stack">
           {data.items.map((c, i) => (
-            <article key={i} className={i % 3 ? 'channel dark' : 'channel'} style={{ '--i': i % 3 }}>
+            <article key={i} className={i % 4 ? 'channel dark' : 'channel'} style={{ '--i': Math.min(i, 4) }}>
               <div className="channel-text" data-fx="side">
                 <h3>{c.title}</h3>
                 <p className="prose">{c.text}</p>

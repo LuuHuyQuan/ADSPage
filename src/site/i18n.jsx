@@ -4,7 +4,7 @@ import { createContext, use } from 'react';
 const EN = {
   'Đến nội dung chính': 'Skip to main content', 'về đầu trang': 'back to top', 'Điều hướng chính': 'Main navigation',
   'Đóng menu': 'Close menu', 'Mở menu': 'Open menu', 'Dịch vụ': 'Services', 'Quảng cáo': 'Advertising', 'Về chúng tôi': 'About us',
-  'Quy trình': 'Process', 'Đội ngũ': 'Team', 'Hỏi đáp': 'FAQ', 'Liên hệ': 'Contact', 'Chính sách': 'Policies', 'Nhắn Zalo': 'Message on Zalo',
+  'Quy trình': 'Process', 'Đội ngũ': 'Team', 'Hỏi đáp': 'FAQ', 'Liên hệ': 'Contact', 'Chính sách': 'Policies', 'Nhắn Zalo': 'Message on Zalo', 'Gọi điện': 'Call us',
   'băng ảnh': 'carousel', 'Giới thiệu': 'Introduction', 'Ảnh trước': 'Previous image', 'Ảnh sau': 'Next image', 'Dừng tự chuyển ảnh': 'Pause slideshow',
   'Tự chuyển ảnh': 'Play slideshow', 'Ảnh': 'Image', 'Ví dụ: mất giỏ hàng': 'For example: shop violation', 'Tìm dịch vụ': 'Search services',
   'Chưa có dịch vụ nào khớp với': 'No service matches', 'Nhắn Zalo để hỏi trực tiếp': 'Ask us on Zalo', 'Đóng': 'Close', 'Bạn nhận được': 'What you get',

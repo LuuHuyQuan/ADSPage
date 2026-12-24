@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { Plus, UserRound } from 'lucide-react';
 import { useLanguage } from './i18n.jsx';
 import { SIZES, srcSet } from './images.js';
@@ -28,7 +27,7 @@ export function About({ data }) {
         <div data-fx="">
           <h2>{data.title}</h2>
           <p>{data.description}</p>
-          <ul className="points">{data.points.map((p, i) => <li key={i} data-fx="" style={{ '--i': i + 1 }}>{p.text}</li>)}</ul>
+          <ul className="about-points">{data.points.map((p, i) => <li key={i} data-fx="" style={{ '--i': i + 1 }}>{p.text}</li>)}</ul>
         </div>
       </div>
     </section>
@@ -92,32 +91,13 @@ export function Testimonials({ data }) {
 }
 
 export function Policy({ data }) {
-  const [active, setActive] = useState(0);
   if (!data.visible || !data.items.length) return null;
-  const onKeyDown = (e) => {
-    const move = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
-    if (!move) return;
-    e.preventDefault();
-    const next = (active + move + data.items.length) % data.items.length;
-    setActive(next);
-    document.getElementById(`tab-${next}`).focus();
-  };
   return (
     <section id="policy" className="section policy">
       <div className="wrap">
         <div className="head"><h2 data-fx="">{data.title}</h2></div>
-        <div className="policy-grid" data-fx="">
-          <div role="tablist" aria-label={data.title} onKeyDown={onKeyDown}>
-            {data.items.map((p, i) => (
-              <button key={i} type="button" role="tab" id={`tab-${i}`} aria-controls="policy-panel" aria-selected={i === active} tabIndex={i === active ? 0 : -1} onClick={() => setActive(i)}>
-                {p.title}
-              </button>
-            ))}
-          </div>
-          <div key={active} id="policy-panel" role="tabpanel" aria-labelledby={`tab-${active}`}>
-            <h3>{data.items[active].title}</h3>
-            <p className="prose">{data.items[active].text}</p>
-          </div>
+        <div className="policy-grid">
+          {data.items.map((p, i) => <div key={i} data-fx="" style={{ '--i': i % 2 }}><h3>{p.title}</h3><p className="prose">{p.text}</p></div>)}
         </div>
       </div>
     </section>
@@ -128,7 +108,7 @@ export function Faq({ data, zaloUrl }) {
   const { t } = useLanguage();
   if (!data.visible) return null;
   return (
-    <section id="faq" className="section">
+    <section id="faq" className="section faq">
       <div className="wrap faq-grid">
         <div>
           <h2 data-fx="">{data.title}</h2>

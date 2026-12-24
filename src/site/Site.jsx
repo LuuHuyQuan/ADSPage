@@ -9,6 +9,7 @@ import Recovery from './Recovery.jsx';
 import Compare from './Compare.jsx';
 import CallToAction from './CallToAction.jsx';
 import { LanguageContext, langFromPath, useLanguage } from './i18n.jsx';
+import MobileBar from './MobileBar.jsx';
 import Process from './Process.jsx';
 import Services from './Services.jsx';
 import Contact from './Contact.jsx';
@@ -24,10 +25,6 @@ function SkipLink() {
   const { t } = useLanguage();
   return <a className="skip" href="#main">{t('Đến nội dung chính')}</a>;
 }
-function FloatingZalo({ shown, href }) {
-  const { t } = useLanguage();
-  return <a className={shown ? 'float-zalo is-shown' : 'float-zalo'} href={href} target="_blank" rel="noreferrer">{t('Nhắn Zalo')}</a>;
-}
 
 /** Máy chủ truyền content và lang khi dựng sẵn trang, trình duyệt tự lấy từ trang. */
 export default function Site({ content: given, lang: givenLang }) {
@@ -35,14 +32,7 @@ export default function Site({ content: given, lang: givenLang }) {
   const [lang, setLang] = useState(() => givenLang || langFromPath());
   const content = useMemo(() => full && localize(full, lang), [full, lang]);
   const [error, setError] = useState('');
-  const [pastHero, setPastHero] = useState(false);
 
-  useEffect(() => {
-    const onScroll = () => setPastHero(window.scrollY > window.innerHeight * 0.7);
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
 
   useEffect(() => {
     if (!embedded) api('GET', '/content').then(setFull, (e) => setError(e.message));
@@ -96,7 +86,7 @@ export default function Site({ content: given, lang: givenLang }) {
         <Contact data={content.contact} settings={settings} services={content.services} zaloUrl={zaloUrl} />
       </main>
       <Footer content={content} />
-      <FloatingZalo shown={pastHero} href={zaloUrl} />
+      <MobileBar phone={settings.phone} zaloUrl={zaloUrl} />
     </LanguageContext>
   );
 }
