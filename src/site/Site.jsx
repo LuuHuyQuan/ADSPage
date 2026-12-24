@@ -16,6 +16,9 @@ import { useScrollFx } from './useScrollFx.js';
 import './site.css';
 import './effects.css';
 
+// Máy chủ nhúng sẵn nội dung vào trang nên không phải chờ thêm một lượt tải.
+const embedded = typeof document === 'undefined' ? null : JSON.parse(document.getElementById('content')?.textContent || 'null');
+
 function SkipLink() {
   const { t } = useLanguage();
   return <a className="skip" href="#main">{t('Đến nội dung chính')}</a>;
@@ -25,9 +28,10 @@ function FloatingZalo({ shown, href }) {
   return <a className={shown ? 'float-zalo is-shown' : 'float-zalo'} href={href} target="_blank" rel="noreferrer">{t('Nhắn Zalo')}</a>;
 }
 
-export default function Site() {
-  const [full, setFull] = useState(window.__CONTENT__ || null); // nội dung cả hai ngôn ngữ
-  const [lang, setLang] = useState(langFromPath);
+/** Máy chủ truyền content và lang khi dựng sẵn trang, trình duyệt tự lấy từ trang. */
+export default function Site({ content: given, lang: givenLang }) {
+  const [full, setFull] = useState(given || embedded); // nội dung cả hai ngôn ngữ
+  const [lang, setLang] = useState(() => givenLang || langFromPath());
   const content = useMemo(() => full && localize(full, lang), [full, lang]);
   const [error, setError] = useState('');
   const [pastHero, setPastHero] = useState(false);
@@ -40,7 +44,7 @@ export default function Site() {
   }, []);
 
   useEffect(() => {
-    if (!window.__CONTENT__) api('GET', '/content').then(setFull, (e) => setError(e.message));
+    if (!embedded) api('GET', '/content').then(setFull, (e) => setError(e.message));
   }, []);
 
   useEffect(() => {

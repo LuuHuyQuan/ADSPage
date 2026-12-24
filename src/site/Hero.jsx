@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, Pause, Play } from 'lucide-react';
+import { SIZES, srcSet } from './images.js';
 import { useLanguage } from './i18n.jsx';
 
 const SLIDE_MS = 6500;
@@ -9,9 +10,18 @@ export default function Hero({ hero, zaloUrl }) {
   const { slides } = hero;
   const many = slides.length > 1;
   const [{ now, before }, setSlide] = useState({ now: 0, before: null });
-  const [playing, setPlaying] = useState(() => many && !window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const [playing, setPlaying] = useState(many);
   const [held, setHeld] = useState(false); // tạm dừng khi rê chuột hoặc đang dùng bàn phím trong banner
+  const [warm, setWarm] = useState(false); // ảnh các banner sau chỉ tải khi trang đã tải xong
   const touchX = useRef(null);
+
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) setPlaying(false);
+    const start = () => setWarm(true);
+    if (document.readyState === 'complete') { start(); return; }
+    window.addEventListener('load', start);
+    return () => window.removeEventListener('load', start);
+  }, []);
 
   const go = (to) => setSlide((s) => {
     const next = (to + slides.length) % slides.length;
@@ -42,7 +52,7 @@ export default function Hero({ hero, zaloUrl }) {
       <div className="hero-media" aria-hidden="true">
         {slides.map((s, i) => s.image && (
           <div key={i} className={`hero-slide${i === now ? ' is-now' : ''}${i === before ? ' is-before' : ''}`}>
-            <img src={s.image} alt="" style={{ objectPosition: s.focus || 'center' }} fetchPriority={i === 0 ? 'high' : 'low'} />
+            {(warm || i === now || i === before) && <img src={s.image} srcSet={srcSet(s.image)} sizes={SIZES.hero} alt="" style={{ objectPosition: s.focus || 'center' }} fetchPriority={i === 0 ? 'high' : 'low'} />}
           </div>
         ))}
       </div>

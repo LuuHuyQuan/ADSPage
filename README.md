@@ -21,6 +21,7 @@ Cần Node.js 22 trở lên và HTTPS (đặt sau Nginx, Caddy hoặc IIS). Bi�
 
 - `PORT`: cổng, mặc định 5180
 - `HOST`: mặc định 127.0.0.1, đặt 0.0.0.0 nếu cần truy cập trực tiếp từ máy khác
+- `SITE_URL`: địa chỉ thật của trang, ví dụ `https://tenmien.vn`, nên đặt khi chạy thật
 - `DATA_DIR`: nơi lưu dữ liệu, mặc định là thư mục `data`
 
 ## Hai ngôn ngữ
@@ -37,7 +38,7 @@ Quên mật khẩu: tắt máy chủ, xóa `data/admin.json`, chạy lại và m
 
 ## Ảnh mẫu
 
-Ảnh mặc định lấy trực tiếp từ Unsplash. Đổi bằng ảnh của bạn trong trang quản trị, ảnh tải lên được lưu ở `data/uploads`.
+Ảnh mặc định lấy trực tiếp từ Unsplash. Đổi bằng ảnh của bạn trong trang quản trị, ảnh tải lên được lưu ở `data/uploads`. Máy chủ tự thu nhỏ, chuyển sang WebP và xóa thông tin vị trí trong ảnh.
 
 ## Kiểm thử
 

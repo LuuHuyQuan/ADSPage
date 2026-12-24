@@ -5,18 +5,20 @@
   "type": "module",
   "scripts": {
     "dev": "node server/index.js",
-    "build": "vite build",
+    "build": "vite build && vite build --ssr src/entry-server.jsx --outDir dist-ssr",
     "lint": "oxlint",
     "start": "node server/index.js --prod",
     "test": "node --test test/*.test.js"
   },
   "dependencies": {
     "@fontsource/be-vietnam-pro": "^5.3.1",
+    "compression": "^1.8.2",
     "express": "^5.3.0",
     "lucide-react": "^1.96.0",
     "multer": "^2.5.0",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "sharp": "^0.35.6"
   },
   "devDependencies": {
     "@types/react": "^19.3.4",

@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { Search, X } from 'lucide-react';
 import { useLanguage } from './i18n.jsx';
+import { SIZES, srcSet } from './images.js';
 import { lines } from './lines.js';
 
 // Bỏ dấu để gõ "mo khoa" vẫn tìm thấy "mở khóa".
@@ -30,7 +31,7 @@ export default function Services({ data, zaloUrl }) {
   const others = found.filter((s) => !s.image);
   const card = (s, i) => (
     <button type="button" key={`${s.title}-${i}`} data-fx="" style={{ '--i': i % 4 }} className="service" onClick={() => open(s)}>
-      {s.image && <img src={s.image} alt="" loading="lazy" />}
+      {s.image && <img src={s.image} srcSet={srcSet(s.image)} sizes={SIZES.card} alt="" loading="lazy" />}
       <span className="service-title">{s.title}</span>
       <span className="service-text">{s.text}</span>
       {!s.image && <span className="service-more">{t('Chi tiết')}</span>}
@@ -62,7 +63,7 @@ export default function Services({ data, zaloUrl }) {
         {active && (
           <div className="dialog-inner">
             <button type="button" className="dialog-close" onClick={close} aria-label={t('Đóng')}><X /></button>
-            {active.image && <img src={active.image} alt="" />}
+            {active.image && <img src={active.image} srcSet={srcSet(active.image)} sizes="560px" alt="" />}
             <div className="dialog-body">
             <h3 id="service-title">{active.title}</h3>
             <p className="prose">{active.details || active.text}</p>

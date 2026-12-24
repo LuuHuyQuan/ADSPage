@@ -1,5 +1,5 @@
 import { StrictMode, Suspense, lazy } from 'react';
-import { createRoot } from 'react-dom/client';
+import { createRoot, hydrateRoot } from 'react-dom/client';
 import '@fontsource/be-vietnam-pro/400.css';
 import '@fontsource/be-vietnam-pro/500.css';
 import '@fontsource/be-vietnam-pro/600.css';
@@ -9,10 +9,13 @@ import './index.css';
 const isAdmin = window.location.pathname.replace(/\/$/, '') === '/admin';
 const Page = lazy(() => (isAdmin ? import('./admin/Admin.jsx') : import('./site/Site.jsx')));
 
-createRoot(document.getElementById('root')).render(
+const root = document.getElementById('root');
+const app = (
   <StrictMode>
     <Suspense fallback={null}>
       <Page />
     </Suspense>
-  </StrictMode>,
+  </StrictMode>
 );
+if (root.firstChild) hydrateRoot(root, app); // máy chủ đã dựng sẵn trang
+else createRoot(root).render(app);

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import sharp from 'sharp';
 import { createApp, conform } from '../server/app.js';
 import { defaultContent } from '../server/default-content.js';
 import { localize } from '../shared/languages.js';
@@ -12,6 +13,7 @@ const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR
 async function start(t) {
   const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'fagepage-'));
   const made = createApp({ dataDir });
+  made.finish();
   const server = made.app.listen(0, '127.0.0.1');
   await new Promise((r) => server.once('listening', r));
   t.after(() => { server.close(); server.closeAllConnections(); fs.rmSync(dataDir, { recursive: true }); });
@@ -28,7 +30,7 @@ async function start(t) {
     if (set && auth) cookie = set.split(';')[0];
     return { status: res.status, headers: res.headers, body: await res.json().catch(() => null) };
   };
-  return { ...made, call, base };
+  return { ...made, call, base, dataDir };
 }
 const image = (buf) => { const f = new FormData(); f.append('image', new Blob([buf]), 'x.png'); return f; };
 
@@ -50,7 +52,7 @@ test('lưu nội dung, tải ảnh lên và chặn file giả ảnh', async (t) 
   const { call, setupCode, base, renderHtml } = await start(t);
   await call('POST', '/api/setup', { code: setupCode, password: 'test-only-pass' });
   const up = await call('POST', '/api/admin/upload', image(PNG));
-  assert.match(up.body.url, /^\/uploads\/.+\.png$/);
+  assert.match(up.body.url, /^\/uploads\/.+\.webp$/);
   assert.equal((await fetch(base + up.body.url)).status, 200);
   assert.equal((await call('POST', '/api/admin/upload', image(Buffer.from('<svg onload=alert(1)></svg>')))).status, 400);
   assert.equal((await call('POST', '/api/admin/upload', image(Buffer.alloc(9 * 1024 * 1024)))).status, 413);
@@ -126,4 +128,45 @@ test('trang /en có tiêu đề tiếng Anh và liên kết hai ngôn ngữ', as
   assert.match(html, /<html lang="en"><title>FagePage \| Facebook, TikTok and/);
   assert.match(html, /hreflang="en" href="https:\/\/a\.vn&quot;\/en"/);
   assert.match((await call('POST', '/api/contact', { name: '', lang: 'en' })).body.error, /enter your name/);
+});
+
+test('ảnh tải lên được thu nhỏ, có bản cho điện thoại và không còn thông tin vị trí', async (t) => {
+  const { call, setupCode, dataDir } = await start(t);
+  await call('POST', '/api/setup', { code: setupCode, password: 'test-only-pass' });
+  const photo = await sharp({ create: { width: 2600, height: 1300, channels: 3, background: '#888' } }).withExif({ IFD3: { GPSLatitudeRef: 'N' } }).jpeg().toBuffer();
+  assert.ok((await sharp(photo).metadata()).exif);
+  const { url } = (await call('POST', '/api/admin/upload', image(photo))).body;
+  const read = (u) => sharp(fs.readFileSync(path.join(dataDir, u))).metadata();
+  const [large, small] = [await read(url), await read(url.replace('.webp', '-800.webp'))];
+  assert.deepEqual([large.width, small.width, large.exif], [1920, 800, undefined]);
+  assert.equal((await call('POST', '/api/admin/upload', image(PNG.subarray(0, 30)))).status, 400);
+});
+
+test('trang lỗi không lộ đường dẫn máy chủ', async (t) => {
+  const { base } = await start(t);
+  for (const url of ['/uploads/khong-co.png', '/khong-co', '/uploads/%E0%A4%A', '/uploads/..%5cadmin.json']) {
+    const res = await fetch(base + url);
+    assert.ok(res.status >= 400 && res.status < 500, url);
+    assert.doesNotMatch(await res.text(), /node_modules|[A-Z]:\\|at /);
+  }
+});
+
+test('chặn yêu cầu từ trang khác và dữ liệu quá lớn khi chưa đăng nhập', async (t) => {
+  const { base } = await start(t);
+  const post = (headers, body) => fetch(`${base}/api/contact`, { method: 'POST', headers: { 'Content-Type': 'application/json', ...headers }, body }).then((r) => r.status);
+  const body = JSON.stringify({ name: 'An', phone: '0900000000' });
+  assert.equal(await post({ 'Sec-Fetch-Site': 'cross-site' }, body), 403);
+  assert.equal(await post({ 'Sec-Fetch-Site': 'same-origin' }, body), 200);
+  assert.equal(await post({}, JSON.stringify({ text: 'a'.repeat(100_000) })), 413);
+});
+
+test('hộp thư đầy thì giữ lại yêu cầu chưa xử lý', async (t) => {
+  const { call, dataDir } = await start(t);
+  const box = path.join(dataDir, 'messages.json');
+  const full = Array.from({ length: 5000 }, (_, i) => ({ id: String(i), read: i === 100 }));
+  fs.writeFileSync(box, JSON.stringify(full));
+  await call('POST', '/api/contact', { name: 'An', phone: '0900000000' });
+  const kept = JSON.parse(fs.readFileSync(box, 'utf8'));
+  assert.equal(kept.length, 5000);
+  assert.ok(kept.some((m) => m.id === '4999') && !kept.some((m) => m.id === '100'));
 });

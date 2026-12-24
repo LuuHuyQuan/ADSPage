@@ -1,15 +1,18 @@
 import express from 'express';
 import multer from 'multer';
+import compression from 'compression';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { promisify } from 'node:util';
 import { localize } from '../shared/languages.js';
+import { isImage, saveImage } from './images.js';
 import { defaultContent } from './default-content.js';
 
 const scrypt = promisify(crypto.scrypt);
 const SESSION_MS = 7 * 24 * 60 * 60 * 1000;
 const MAX_IMAGE_MB = 8;
+const MAX_MESSAGES = 5000;
 const COOKIE = 'fagepage_session';
 
 /** Ép dữ liệu về đúng khuôn mặc định: bỏ trường lạ, sửa kiểu sai, giới hạn độ dài. */
@@ -30,15 +33,11 @@ function blankOf(item) {
   return Object.fromEntries(Object.entries(item).map(([k, v]) => [k, typeof v === 'boolean' ? false : '']));
 }
 
-/** Nhận diện ảnh bằng nội dung thật của file, không tin đuôi file. SVG bị loại vì có thể chứa mã độc. */
-export function imageExtension(buf) {
-  if (buf.length < 12) return null;
-  if (buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff) return 'jpg';
-  if (buf.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))) return 'png';
-  if (buf.toString('latin1', 0, 4) === 'GIF8') return 'gif';
-  if (buf.toString('latin1', 0, 4) === 'RIFF' && buf.toString('latin1', 8, 12) === 'WEBP') return 'webp';
-  return null;
-}
+/** Một người dùng IPv6 có cả dải /64, nên gộp cả dải đó làm một. */
+const clientOf = (req) => {
+  const ip = req.ip || '';
+  return ip.includes(':') && !ip.includes('.') ? ip.split(':').slice(0, 4).join(':') : ip;
+};
 
 function limiter(max, windowMs) {
   const hits = new Map();
@@ -50,6 +49,8 @@ function limiter(max, windowMs) {
     clear: (ip) => hits.delete(ip),
   };
 }
+
+const errorPage = (vi, en) => `<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${vi}</title><h1>${vi}</h1><p lang="en">${en}</p><p><a href="/">Về trang chủ / Home</a></p></html>`;
 
 export function createApp({ dataDir }) {
   const uploadsDir = path.join(dataDir, 'uploads');
@@ -67,11 +68,12 @@ export function createApp({ dataDir }) {
   // Ghi ra file tạm rồi đổi tên, để mất điện giữa chừng không làm hỏng dữ liệu.
   function writeJson(name, data) {
     const tmp = file(`${name}.tmp`);
-    fs.writeFileSync(tmp, JSON.stringify(data, null, 2));
+    fs.writeFileSync(tmp, JSON.stringify(data, null, 2), { mode: 0o600 });
     fs.renameSync(tmp, file(name));
   }
 
-  const getContent = () => conform(defaultContent, readJson('content.json', {}));
+  let cached = null; // đọc file một lần, bỏ khi lưu nội dung mới
+  const getContent = () => (cached ||= conform(defaultContent, readJson('content.json', {})));
   const getAdmin = () => readJson('admin.json', null);
 
   async function setPassword(password) {
@@ -112,13 +114,19 @@ export function createApp({ dataDir }) {
   app.disable('x-powered-by');
   app.set('trust proxy', 'loopback');
   app.use((req, res, next) => {
-    res.set({ 'X-Content-Type-Options': 'nosniff', 'X-Frame-Options': 'SAMEORIGIN', 'Referrer-Policy': 'strict-origin-when-cross-origin' });
+    res.set({ 'X-Content-Type-Options': 'nosniff', 'X-Frame-Options': 'SAMEORIGIN', 'Referrer-Policy': 'strict-origin-when-cross-origin', 'Permissions-Policy': 'camera=(), microphone=(), geolocation=()' });
+    if (req.secure) res.set('Strict-Transport-Security', 'max-age=15552000');
     next();
   });
+  app.use(compression());
   app.use('/uploads', express.static(uploadsDir, { maxAge: '30d', immutable: true, fallthrough: false }));
 
   const api = express.Router();
-  api.use(express.json({ limit: '1mb' }));
+  // Trang khác không được gửi lệnh vào API qua trình duyệt của người đang đăng nhập.
+  api.use((req, res, next) => (req.method !== 'GET' && req.headers['sec-fetch-site'] === 'cross-site' ? res.status(403).json({ error: 'Yêu cầu không hợp lệ.' }) : next()));
+  // Chỉ người đã đăng nhập mới được gửi dữ liệu lớn.
+  api.use('/admin', requireAuth, express.json({ limit: '2mb' }));
+  api.use(express.json({ limit: '32kb' }));
   api.use((req, res, next) => { res.set('Cache-Control', 'no-store'); next(); });
 
   api.get('/content', (req, res) => res.json(getContent()));
@@ -131,10 +139,12 @@ export function createApp({ dataDir }) {
     const say = (vi, en) => ({ error: body.lang === 'en' ? en : vi });
     if (!message.name) return res.status(400).json(say('Hãy nhập tên của bạn.', 'Please enter your name.'));
     if (message.phone.replace(/\D/g, '').length < 9) return res.status(400).json(say('Số điện thoại chưa đúng. Hãy kiểm tra lại.', 'That phone number doesn’t look right. Please check it.'));
-    if (contacts.blocked(req.ip)) return res.status(429).json(say('Bạn đã gửi nhiều lần. Hãy thử lại sau 10 phút hoặc nhắn Zalo.', 'You have sent several requests. Try again in 10 minutes or message us on Zalo.'));
-    contacts.hit(req.ip);
-    const all = readJson('messages.json', []);
-    writeJson('messages.json', [{ id: crypto.randomUUID(), at: new Date().toISOString(), read: false, ...message }, ...all].slice(0, 5000));
+    if (contacts.blocked(clientOf(req))) return res.status(429).json(say('Bạn đã gửi nhiều lần. Hãy thử lại sau 10 phút hoặc nhắn Zalo.', 'You have sent several requests. Try again in 10 minutes or message us on Zalo.'));
+    contacts.hit(clientOf(req));
+    const all = [{ id: crypto.randomUUID(), at: new Date().toISOString(), read: false, ...message }, ...readJson('messages.json', [])];
+    // Khi đầy, bỏ yêu cầu cũ nhất đã xử lý trước, để thư rác không đẩy mất khách chưa được gọi lại.
+    if (all.length > MAX_MESSAGES) all.splice(Math.max(all.findLastIndex((m) => m.read), 0) || all.length - 1, 1);
+    writeJson('messages.json', all);
     res.json({ ok: true });
   });
 
@@ -151,10 +161,10 @@ export function createApp({ dataDir }) {
   });
 
   api.post('/login', async (req, res) => {
-    if (logins.blocked(req.ip)) return res.status(429).json({ error: 'Sai mật khẩu quá nhiều lần. Hãy thử lại sau 15 phút.' });
-    logins.hit(req.ip);
+    if (logins.blocked(clientOf(req))) return res.status(429).json({ error: 'Sai mật khẩu quá nhiều lần. Hãy thử lại sau 15 phút.' });
+    logins.hit(clientOf(req));
     if (!(await checkPassword(req.body?.password))) return res.status(401).json({ error: 'Mật khẩu không đúng.' });
-    logins.clear(req.ip);
+    logins.clear(clientOf(req));
     startSession(req, res);
     res.json({ ok: true });
   });
@@ -165,18 +175,20 @@ export function createApp({ dataDir }) {
     res.json({ ok: true });
   });
 
-  api.use('/admin', requireAuth);
-
   api.put('/admin/content', (req, res) => {
     if (!req.body || typeof req.body !== 'object' || !req.body.settings) return res.status(400).json({ error: 'Dữ liệu không hợp lệ.' });
     const content = conform(defaultContent, req.body);
     if (fs.existsSync(file('content.json'))) fs.copyFileSync(file('content.json'), file('content.backup.json'));
     writeJson('content.json', content);
+    cached = null;
     res.json(content);
   });
 
   api.post('/admin/password', async (req, res) => {
+    if (logins.blocked(clientOf(req))) return res.status(429).json({ error: 'Sai mật khẩu quá nhiều lần. Hãy thử lại sau 15 phút.' });
+    logins.hit(clientOf(req));
     if (!(await checkPassword(req.body?.current))) return res.status(400).json({ error: 'Mật khẩu hiện tại không đúng.' });
+    logins.clear(clientOf(req));
     const problem = passwordProblem(req.body.password);
     if (problem) return res.status(400).json({ error: problem });
     await setPassword(req.body.password);
@@ -186,12 +198,14 @@ export function createApp({ dataDir }) {
   });
 
   const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: MAX_IMAGE_MB * 1024 * 1024, files: 1 } });
-  api.post('/admin/upload', upload.single('image'), (req, res) => {
-    const ext = req.file && imageExtension(req.file.buffer);
-    if (!ext) return res.status(400).json({ error: 'File này không phải ảnh JPG, PNG, WebP hoặc GIF.' });
-    const name = `${crypto.randomUUID()}.${ext}`;
-    fs.writeFileSync(path.join(uploadsDir, name), req.file.buffer);
-    res.json({ url: `/uploads/${name}` });
+  api.post('/admin/upload', upload.single('image'), async (req, res) => {
+    if (!req.file || !isImage(req.file.buffer)) return res.status(400).json({ error: 'File này không phải ảnh JPG, PNG, WebP hoặc GIF.' });
+    try {
+      res.json({ url: `/uploads/${await saveImage(req.file.buffer, uploadsDir, crypto.randomUUID())}` });
+    } catch (err) {
+      if (['ENOSPC', 'EACCES', 'ENOENT'].includes(err.code)) throw err;
+      res.status(400).json({ error: 'Ảnh bị hỏng hoặc quá lớn. Hãy chọn ảnh khác.' });
+    }
   });
 
   api.get('/admin/messages', (req, res) => res.json(readJson('messages.json', [])));
@@ -215,19 +229,31 @@ export function createApp({ dataDir }) {
   app.use('/api', api);
 
   /** Chèn tiêu đề, mô tả và nội dung vào HTML để trang hiện ngay, không phải chờ tải. */
-  function renderHtml(html, { lang = 'vi', origin = '' } = {}) {
+  function renderHtml(html, { lang = 'vi', origin = '', head = '', render } = {}) {
     const content = getContent();
     const { seoTitle, seoDescription } = localize(content.settings, lang);
     const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-    const json = JSON.stringify(content).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
+    const json = JSON.stringify(content).replace(/</g, '\\u003c');
     return html
       .replace('<html lang="vi">', `<html lang="${lang}">`)
       .replace('<!--languages-->', () => [['vi', '/'], ['en', '/en'], ['x-default', '/']]
         .map(([code, url]) => `<link rel="alternate" hreflang="${code}" href="${esc(origin + url)}" />`).join(''))
       .replace('__TITLE__', () => esc(seoTitle))
       .replace('__DESCRIPTION__', () => esc(seoDescription))
-      .replace('<!--content-->', () => `<script>window.__CONTENT__=${json}</script>`);
+      .replace('<!--content-->', () => `${head}<script type="application/json" id="content">${json}</script>`)
+      .replace('<div id="root"></div>', (empty) => (render ? `<div id="root">${render(content, lang)}</div>` : empty));
   }
 
-  return { app, setupCode, renderHtml };
+  /** Đặt sau cùng: không để lộ đường dẫn và mã nguồn trong trang lỗi. */
+  function finish() {
+    app.use((req, res) => res.status(404).type('html').send(errorPage('Không tìm thấy trang', 'Page not found')));
+    app.use((err, req, res, next) => {
+      if (res.headersSent) return next(err);
+      const status = err.status >= 400 && err.status < 500 ? err.status : 500;
+      if (status === 500) console.error(err);
+      res.status(status).set('Cache-Control', 'no-store').type('html').send(status === 500 ? errorPage('Máy chủ gặp lỗi', 'Server error') : errorPage('Không tìm thấy trang', 'Page not found'));
+    });
+  }
+
+  return { app, setupCode, renderHtml, finish };
 }

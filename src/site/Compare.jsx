@@ -1,12 +1,13 @@
 import { useState } from 'react';
 import { MoveHorizontal } from 'lucide-react';
+import { SIZES, srcSet } from './images.js';
 import { useLanguage } from './i18n.jsx';
 
 function PageMock({ live, title, text, image }) {
   const { t } = useLanguage();
   return (
     <div className={live ? 'mock is-live' : 'mock'}>
-      {image ? <img className="mock-cover" src={image} alt="" loading="lazy" /> : <div className="mock-cover" />}
+      {image ? <img className="mock-cover" src={image} srcSet={srcSet(image)} sizes={SIZES.half} alt="" loading="lazy" /> : <div className="mock-cover" />}
       <div className="mock-head">
         <strong>{t('Cửa hàng của bạn')}</strong>
         <span className="mock-state">{t(live ? 'Đang hoạt động' : 'Tạm khóa')}</span>

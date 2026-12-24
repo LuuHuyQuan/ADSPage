@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { api } from '../api.js';
+import { SIZES, srcSet } from './images.js';
 import { useLanguage } from './i18n.jsx';
 import Socials from './Socials.jsx';
 
@@ -32,7 +33,7 @@ export default function Contact({ data, settings, services, zaloUrl }) {
             <li>{t('Giờ làm việc')}<strong>{settings.hours}</strong></li>
           </ul>
           <Socials settings={settings} />
-          {data.image && <img className="contact-photo" src={data.image} alt="" loading="lazy" />}
+          {data.image && <img className="contact-photo" src={data.image} srcSet={srcSet(data.image)} sizes={SIZES.half} alt="" loading="lazy" />}
         </div>
 
         <div data-fx="">

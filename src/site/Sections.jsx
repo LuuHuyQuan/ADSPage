@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Plus, UserRound } from 'lucide-react';
 import { useLanguage } from './i18n.jsx';
+import { SIZES, srcSet } from './images.js';
 import Photo from './Photo.jsx';
 import Socials from './Socials.jsx';
 import { Brand, navLinks } from './Header.jsx';
@@ -64,7 +65,7 @@ export function Stats({ data }) {
 
 function Portrait({ person }) {
   return person.photo
-    ? <img className="portrait" src={person.photo} alt={person.name} loading="lazy" />
+    ? <img className="portrait" src={person.photo} srcSet={srcSet(person.photo)} sizes={SIZES.card} alt={person.name} loading="lazy" />
     : <div className="portrait is-empty" aria-hidden="true"><UserRound strokeWidth={1.4} /></div>;
 }
 
