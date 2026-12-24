@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Menu, X } from 'lucide-react';
+import { LanguageSwitch, useLanguage } from './i18n.jsx';
 
 export function Brand({ settings }) {
   if (settings.logo) return <img className="brand-logo" src={settings.logo} alt={settings.brand} />;
@@ -21,6 +22,7 @@ export function navLinks(content) {
 }
 
 export default function Header({ content, zaloUrl }) {
+  const { t } = useLanguage();
   const [solid, setSolid] = useState(false);
   const [open, setOpen] = useState(false);
 
@@ -36,13 +38,14 @@ export default function Header({ content, zaloUrl }) {
   return (
     <header className={`header${solid || open ? ' is-solid' : ''}`}>
       <div className="wrap header-row">
-        <a href="#main" aria-label={`${content.settings.brand}, về đầu trang`}><Brand settings={content.settings} /></a>
-        <nav id="nav" className={open ? 'nav is-open' : 'nav'} aria-label="Điều hướng chính" onClick={(e) => e.target.closest('a') && setOpen(false)}>
-          {navLinks(content).map(([id, label]) => <a key={id} href={`#${id}`}>{label}</a>)}
-          <a href="#contact">Liên hệ</a>
+        <a href="#main" aria-label={`${content.settings.brand}, ${t('về đầu trang')}`}><Brand settings={content.settings} /></a>
+        <nav id="nav" className={open ? 'nav is-open' : 'nav'} aria-label={t('Điều hướng chính')} onClick={(e) => e.target.closest('a') && setOpen(false)}>
+          {navLinks(content).map(([id, label]) => <a key={id} href={`#${id}`}>{t(label)}</a>)}
+          <a href="#contact">{t('Liên hệ')}</a>
         </nav>
-        <a className="btn btn-small header-cta" href={zaloUrl} target="_blank" rel="noreferrer">Nhắn Zalo</a>
-        <button className="menu-btn" type="button" aria-expanded={open} aria-controls="nav" aria-label={open ? 'Đóng menu' : 'Mở menu'} onClick={() => setOpen(!open)}>
+        <LanguageSwitch />
+        <a className="btn btn-small header-cta" href={zaloUrl} target="_blank" rel="noreferrer">{t('Nhắn Zalo')}</a>
+        <button className="menu-btn" type="button" aria-expanded={open} aria-controls="nav" aria-label={t(open ? 'Đóng menu' : 'Mở menu')} onClick={() => setOpen(!open)}>
           {open ? <X /> : <Menu />}
         </button>
       </div>

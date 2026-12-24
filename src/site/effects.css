@@ -25,6 +25,10 @@
 /* Chuyển cảnh giữa các phần: phần mới nở từ khung bo góc ra kín màn hình. */
 .fx [data-panel] { clip-path: inset(0 calc((1 - var(--p, 1)) * min(6%, 5rem)) 0 round calc((1 - var(--p, 1)) * 72px)); }
 
+.fx .cta[data-panel] { --shut: max(0, 1 - var(--p, 1) * 1.6); clip-path: inset(calc(var(--shut) * 14%) calc(var(--shut) * 24%) round calc(var(--shut) * 72px)); }
+.fx .cta > img { transform: scale(calc(1.35 - var(--p, 1) * .35)); }
+.fx .footer-word { transform: translateY(calc((var(--y, .4) - .4) * 110%)); }
+
 /* Banner lùi lại khi cuộn đi */
 .fx .hero-media { transform: translateY(calc(var(--out, 0) * 22%)) scale(calc(1 + var(--out, 0) * .12)); }
 .fx .hero-grid { transform: translateY(calc(var(--out, 0) * 90px)); opacity: calc(1 - var(--out, 0) * 1.1); }

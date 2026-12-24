@@ -35,6 +35,7 @@ export const SECTIONS = [
     text('primaryButton', 'Chữ trên nút Zalo'), text('secondaryButton', 'Chữ trên nút xem dịch vụ'),
   ] },
   { id: 'highlights', name: 'Dịch vụ nổi bật', fields: [visible, list('items', 'Các mục', 'mục', 'title', [icon, text('title', 'Tiêu đề'), text('text', 'Mô tả ngắn')])] },
+  { id: 'compare', name: 'So sánh trước và sau', fields: [visible, text('title', 'Tiêu đề'), area('description', 'Mô tả'), text('beforeTitle', 'Trước: tiêu đề'), area('beforeText', 'Trước: mô tả'), text('afterTitle', 'Sau: tiêu đề'), area('afterText', 'Sau: mô tả')] },
   { id: 'services', name: 'Dịch vụ', fields: [visible, text('title', 'Tiêu đề'), area('description', 'Mô tả'),
     list('items', 'Danh sách dịch vụ', 'dịch vụ', 'title', [icon, text('title', 'Tên dịch vụ'), area('text', 'Mô tả ngắn'), area('details', 'Nội dung chi tiết', 'Hiện khi khách bấm Xem chi tiết.'), area('includes', 'Khách nhận được gì', 'Mỗi dòng một ý.'), image('image', 'Ảnh dịch vụ', 'Làm nền cho ô dịch vụ và hiện trong phần chi tiết.'), toggle('featured', 'Hiện thành ô lớn')]) ] },
   { id: 'recovery', name: 'Hành trình mở khóa', fields: [visible, text('title', 'Tiêu đề'), area('description', 'Mô tả'), text('caseTitle', 'Tiêu đề trong ổ khóa'), list('items', 'Các bước', 'bước', 'title', [text('title', 'Tên bước'), area('text', 'Mô tả')])] },
@@ -46,5 +47,6 @@ export const SECTIONS = [
   { id: 'testimonials', name: 'Nhận xét', fields: [visible, text('title', 'Tiêu đề'), list('items', 'Nhận xét', 'nhận xét', 'name', [image('photo', 'Ảnh khách hàng'), text('name', 'Tên'), text('role', 'Chức vụ, công ty'), area('text', 'Nội dung')])] },
   { id: 'policy', name: 'Chính sách', fields: [visible, text('title', 'Tiêu đề'), list('items', 'Các mục', 'mục', 'title', [icon, text('title', 'Tiêu đề'), area('text', 'Nội dung', 'Để trống một dòng để tách đoạn.')])] },
   { id: 'faq', name: 'Câu hỏi thường gặp', fields: [visible, text('title', 'Tiêu đề'), list('items', 'Câu hỏi', 'câu hỏi', 'question', [text('question', 'Câu hỏi'), area('answer', 'Trả lời')])] },
+  { id: 'cta', name: 'Lời kêu gọi', fields: [visible, text('title', 'Tiêu đề'), area('text', 'Mô tả'), text('button', 'Chữ trên nút'), image('image', 'Ảnh nền', 'Ảnh ngang, rộng từ 1600px.')] },
   { id: 'contact', name: 'Phần liên hệ', fields: [text('title', 'Tiêu đề'), area('description', 'Mô tả'), image('image', 'Ảnh văn phòng'), toggle('showMap', 'Hiện bản đồ')] },
 ];

@@ -100,6 +100,7 @@ export default function Admin() {
   const [saved, setSaved] = useState(null);
   const [messages, setMessages] = useState([]);
   const [tab, setTab] = useState('settings');
+  const [lang, setLang] = useState('vi');
   const [saving, setSaving] = useState(false);
   const [note, setNote] = useState(null);
   const [revision, setRevision] = useState(0); // tăng lên để dựng lại biểu mẫu khi bỏ thay đổi
@@ -170,8 +171,14 @@ export default function Admin() {
           <a className="ad-btn is-plain" href="/" target="_blank" rel="noreferrer">Xem trang <ExternalLink size={16} aria-hidden="true" /></a>
         </div>
         {section && (
-          <div className="ad-form" key={`${section.id}-${revision}`}>
-            <Fields fields={section.fields} value={draft[section.id]} onExpired={expire} onChange={(update) => { setNote(null); setDraft((d) => ({ ...d, [section.id]: update(d[section.id]) })); }} />
+          <div className="ad-lang" role="group" aria-label="Ngôn ngữ đang sửa">
+            {[['vi', 'Tiếng Việt'], ['en', 'English']].map(([code, name]) => <button key={code} type="button" aria-pressed={lang === code} onClick={() => setLang(code)}>{name}</button>)}
+            {lang === 'en' && <p className="ad-hint">Ô nào để trống thì trang tiếng Anh dùng chữ tiếng Việt. Ảnh, thứ tự và việc ẩn hiện sửa ở tab Tiếng Việt.</p>}
+          </div>
+        )}
+        {section && (
+          <div className="ad-form" key={`${section.id}-${revision}-${lang}`}>
+            <Fields lang={lang} fields={section.fields} value={draft[section.id]} onExpired={expire} onChange={(update) => { setNote(null); setDraft((d) => ({ ...d, [section.id]: update(d[section.id]) })); }} />
           </div>
         )}
         {tab === 'messages' && <Messages messages={messages} setMessages={setMessages} fail={fail} />}

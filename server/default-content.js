@@ -1,8 +1,11 @@
 // Nội dung mặc định khi chạy lần đầu. Sau đó mọi thay đổi trong /admin được lưu ở data/content.json.
 // Cấu trúc ở đây cũng là khuôn để kiểm tra dữ liệu gửi lên, nên mỗi danh sách cần ít nhất một mục.
+import { withEnglish } from '../shared/languages.js';
+import { english } from './default-content.en.js';
+
 const photo = (id, width = 1400) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=${width}&q=75`;
 
-export const defaultContent = {
+const vietnamese = {
   settings: {
     brand: 'FagePage',
     logo: '',
@@ -72,6 +75,15 @@ export const defaultContent = {
       { text: 'Báo cáo dễ đọc, gửi đều đặn mỗi tuần' },
     ],
     image: photo('1553147324-7f50517efe04'),
+  },
+  compare: {
+    visible: true,
+    title: 'Từ bị khóa đến bán hàng trở lại',
+    description: 'Kéo thanh ở giữa để xem sự khác biệt.',
+    beforeTitle: 'Tài khoản của bạn đã bị khóa',
+    beforeText: 'Bạn không thể đăng bài, trả lời tin nhắn hay chạy quảng cáo.',
+    afterTitle: 'Trang của bạn đã hoạt động lại',
+    afterText: 'Khách nhắn tin, đơn về và quảng cáo tiếp tục chạy.',
   },
   services: {
     visible: true,
@@ -152,6 +164,13 @@ export const defaultContent = {
       { question: 'Tôi theo dõi kết quả bằng cách nào?', answer: 'Bạn nhận báo cáo định kỳ và có thể hỏi trực tiếp người phụ trách qua Zalo bất cứ lúc nào trong giờ làm việc.' },
     ],
   },
+  cta: {
+    visible: true,
+    title: 'Nói với chúng tôi hôm nay, biết hướng xử lý ngay hôm nay.',
+    text: 'Kiểm tra ban đầu miễn phí. Nếu không giúp được, chúng tôi sẽ nói thẳng.',
+    button: 'Gửi yêu cầu kiểm tra',
+    image: photo('1795786492065-4c015c47a24f', 1920),
+  },
   contact: {
     title: 'Kể cho chúng tôi vấn đề của bạn',
     description: 'Để lại số điện thoại, chúng tôi sẽ gọi lại trong giờ làm việc. Cần gấp thì nhắn Zalo sẽ nhanh hơn.',
@@ -159,3 +178,5 @@ export const defaultContent = {
     showMap: true,
   },
 };
+
+export const defaultContent = withEnglish(vietnamese, english);

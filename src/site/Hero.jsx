@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, Pause, Play } from 'lucide-react';
+import { useLanguage } from './i18n.jsx';
 
 const SLIDE_MS = 6500;
 
 export default function Hero({ hero, zaloUrl }) {
+  const { t } = useLanguage();
   const { slides } = hero;
   const many = slides.length > 1;
   const [{ now, before }, setSlide] = useState({ now: 0, before: null });
@@ -26,8 +28,14 @@ export default function Hero({ hero, zaloUrl }) {
 
   return (
     <section
-      className="hero" aria-roledescription="băng ảnh" aria-label="Giới thiệu"
+      className="hero" aria-roledescription={t('băng ảnh')} aria-label={t('Giới thiệu')}
       onPointerEnter={(e) => e.pointerType === 'mouse' && setHeld(true)}
+      onPointerMove={(e) => {
+        if (e.pointerType !== 'mouse') return;
+        const box = e.currentTarget.getBoundingClientRect();
+        e.currentTarget.style.setProperty('--mx', (e.clientX - box.left) / box.width - 0.5);
+        e.currentTarget.style.setProperty('--my', (e.clientY - box.top) / box.height - 0.5);
+      }}
       onPointerLeave={() => setHeld(false)}
       onFocus={(e) => e.target.matches(':focus-visible') && setHeld(true)}
       onBlur={() => setHeld(false)}
@@ -63,12 +71,13 @@ export default function Hero({ hero, zaloUrl }) {
           </div>
           {many && (
             <div className="hero-nav">
-              <button type="button" onClick={() => go(now - 1)} aria-label="Ảnh trước"><ArrowLeft size={20} /></button>
-              <button type="button" onClick={() => go(now + 1)} aria-label="Ảnh sau"><ArrowRight size={20} /></button>
-              <button type="button" onClick={() => setPlaying(!playing)} aria-label={playing ? 'Dừng tự chuyển ảnh' : 'Tự chuyển ảnh'}>{playing ? <Pause size={18} /> : <Play size={18} />}</button>
+              <button type="button" onClick={() => go(now - 1)} aria-label={t('Ảnh trước')}><ArrowLeft size={20} /></button>
+              <button type="button" onClick={() => go(now + 1)} aria-label={t('Ảnh sau')}><ArrowRight size={20} /></button>
+              <button type="button" onClick={() => setPlaying(!playing)} aria-label={t(playing ? 'Dừng tự chuyển ảnh' : 'Tự chuyển ảnh')}>{playing ? <Pause size={18} /> : <Play size={18} />}</button>
               <div className="hero-dots">
                 {slides.map((s, i) => (
-                  <button type="button" key={i} aria-label={`Ảnh ${i + 1}`} aria-current={i === now} onClick={() => go(i)}>
+                  <button type="button" key={i} aria-label={`${t('Ảnh')} ${i + 1}: ${s.title}`} aria-current={i === now} onClick={() => go(i)}>
+                    {s.image && <img src={s.image} alt="" style={{ objectPosition: s.focus || 'center' }} />}
                     <i key={`${i === now}-${playing && !held}`} className={i === now && playing && !held ? 'is-running' : ''} style={{ animationDuration: `${SLIDE_MS}ms` }} />
                   </button>
                 ))}

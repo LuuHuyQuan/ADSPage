@@ -4,6 +4,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { promisify } from 'node:util';
+import { localize } from '../shared/languages.js';
 import { defaultContent } from './default-content.js';
 
 const scrypt = promisify(crypto.scrypt);
@@ -127,9 +128,10 @@ export function createApp({ dataDir }) {
     const body = req.body || {};
     if (body.website) return res.json({ ok: true }); // ô ẩn, chỉ bot mới điền
     const message = { name: clean(body.name, 100), phone: clean(body.phone, 30), service: clean(body.service, 150), text: clean(body.text, 3000) };
-    if (!message.name) return res.status(400).json({ error: 'Hãy nhập tên của bạn.' });
-    if (message.phone.replace(/\D/g, '').length < 9) return res.status(400).json({ error: 'Số điện thoại chưa đúng. Hãy kiểm tra lại.' });
-    if (contacts.blocked(req.ip)) return res.status(429).json({ error: 'Bạn đã gửi nhiều lần. Hãy thử lại sau 10 phút hoặc nhắn Zalo.' });
+    const say = (vi, en) => ({ error: body.lang === 'en' ? en : vi });
+    if (!message.name) return res.status(400).json(say('Hãy nhập tên của bạn.', 'Please enter your name.'));
+    if (message.phone.replace(/\D/g, '').length < 9) return res.status(400).json(say('Số điện thoại chưa đúng. Hãy kiểm tra lại.', 'That phone number doesn’t look right. Please check it.'));
+    if (contacts.blocked(req.ip)) return res.status(429).json(say('Bạn đã gửi nhiều lần. Hãy thử lại sau 10 phút hoặc nhắn Zalo.', 'You have sent several requests. Try again in 10 minutes or message us on Zalo.'));
     contacts.hit(req.ip);
     const all = readJson('messages.json', []);
     writeJson('messages.json', [{ id: crypto.randomUUID(), at: new Date().toISOString(), read: false, ...message }, ...all].slice(0, 5000));
@@ -213,13 +215,17 @@ export function createApp({ dataDir }) {
   app.use('/api', api);
 
   /** Chèn tiêu đề, mô tả và nội dung vào HTML để trang hiện ngay, không phải chờ tải. */
-  function renderHtml(html) {
+  function renderHtml(html, { lang = 'vi', origin = '' } = {}) {
     const content = getContent();
+    const { seoTitle, seoDescription } = localize(content.settings, lang);
     const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
     const json = JSON.stringify(content).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
     return html
-      .replace('__TITLE__', () => esc(content.settings.seoTitle))
-      .replace('__DESCRIPTION__', () => esc(content.settings.seoDescription))
+      .replace('<html lang="vi">', `<html lang="${lang}">`)
+      .replace('<!--languages-->', () => [['vi', '/'], ['en', '/en'], ['x-default', '/']]
+        .map(([code, url]) => `<link rel="alternate" hreflang="${code}" href="${esc(origin + url)}" />`).join(''))
+      .replace('__TITLE__', () => esc(seoTitle))
+      .replace('__DESCRIPTION__', () => esc(seoDescription))
       .replace('<!--content-->', () => `<script>window.__CONTENT__=${json}</script>`);
   }
 

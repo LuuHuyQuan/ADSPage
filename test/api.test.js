@@ -4,6 +4,8 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { createApp, conform } from '../server/app.js';
+import { defaultContent } from '../server/default-content.js';
+import { localize } from '../shared/languages.js';
 
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
 
@@ -101,4 +103,27 @@ test('conform giữ danh sách rỗng và điền trường thiếu', () => {
   const tpl = { a: 'x', list: [{ t: 'mẫu', on: true }] };
   assert.deepEqual(conform(tpl, { list: [] }), { a: 'x', list: [] });
   assert.deepEqual(conform(tpl, { a: 1, list: [{ t: 'b', z: 1 }] }), { a: 'x', list: [{ t: 'b', on: false }] });
+});
+
+test('nội dung mặc định có đủ bản tiếng Anh', () => {
+  const missing = [];
+  (function walk(v, at) {
+    if (Array.isArray(v)) return v.forEach((x, i) => walk(x, `${at}[${i}]`));
+    if (v && typeof v === 'object') for (const k of Object.keys(v)) { if (k.endsWith('_en') && !v[k]) missing.push(`${at}.${k}`); walk(v[k], `${at}.${k}`); }
+  })(defaultContent, '');
+  assert.deepEqual(missing, []);
+});
+
+test('localize dùng tiếng Việt khi chưa dịch', () => {
+  const v = { a: 'Chào', a_en: 'Hello', list: [{ b: 'Một', b_en: ' ' }], image: '/x' };
+  assert.deepEqual(localize(v, 'en'), { a: 'Hello', list: [{ b: 'Một' }], image: '/x' });
+  assert.deepEqual(localize(v, 'vi'), { a: 'Chào', list: [{ b: 'Một' }], image: '/x' });
+});
+
+test('trang /en có tiêu đề tiếng Anh và liên kết hai ngôn ngữ', async (t) => {
+  const { renderHtml, call } = await start(t);
+  const html = renderHtml('<html lang="vi"><title>__TITLE__</title><!--languages-->', { lang: 'en', origin: 'https://a.vn"' });
+  assert.match(html, /<html lang="en"><title>FagePage \| Facebook, TikTok and/);
+  assert.match(html, /hreflang="en" href="https:\/\/a\.vn&quot;\/en"/);
+  assert.match((await call('POST', '/api/contact', { name: '', lang: 'en' })).body.error, /enter your name/);
 });

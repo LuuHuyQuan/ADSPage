@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Check, Plus, UserRound } from 'lucide-react';
 import { Icon } from '../icons.jsx';
+import { useLanguage } from './i18n.jsx';
 import Socials from './Socials.jsx';
 import { Brand, navLinks } from './Header.jsx';
 
@@ -22,16 +23,18 @@ export function Highlights({ data }) {
 
 /** Hình minh họa hiện khi chưa tải ảnh lên. */
 function ReportArt() {
+  const { t } = useLanguage();
   const bars = [34, 46, 40, 58, 66, 61, 82, 96];
   return (
     <div className="report" aria-hidden="true">
-      <p>Tin nhắn từ khách, theo tuần</p>
+      <p>{t('Tin nhắn từ khách, theo tuần')}</p>
       <div className="bars">{bars.map((h, i) => <i key={i} style={{ height: `${h}%` }} />)}</div>
     </div>
   );
 }
 
 export function About({ data }) {
+  const { t } = useLanguage();
   if (!data.visible) return null;
   return (
     <section id="about" className="section about" data-panel>
@@ -39,8 +42,8 @@ export function About({ data }) {
         <div className="about-art">
           <div data-fx="wipe">{data.image ? <img className="about-photo" src={data.image} alt="" loading="lazy" /> : <ReportArt />}</div>
           <div className="chat" aria-hidden="true">
-            <p className="bubble" data-fx="pop" style={{ '--i': 5 }}>Cho mình hỏi giá mẫu này với ạ</p>
-            <p className="bubble is-reply" data-fx="pop" style={{ '--i': 12 }}>Dạ em gửi anh/chị bảng giá ngay</p>
+            <p className="bubble" data-fx="pop" style={{ '--i': 5 }}>{t('Cho mình hỏi giá mẫu này với ạ')}</p>
+            <p className="bubble is-reply" data-fx="pop" style={{ '--i': 12 }}>{t('Dạ em gửi anh/chị bảng giá ngay')}</p>
           </div>
         </div>
         <div>
@@ -98,9 +101,10 @@ function CountUp({ value }) {
 }
 
 export function Stats({ data }) {
+  const { t } = useLanguage();
   if (!data.visible) return null;
   return (
-    <section className="stats" aria-label="Thông tin nhanh" data-panel data-parallax>
+    <section className="stats" aria-label={t('Thông tin nhanh')} data-panel data-parallax>
       {data.image && <img className="stats-photo" src={data.image} alt="" loading="lazy" />}
       <dl className="wrap">
         {data.items.map((s, i) => <div key={i}><dt>{s.label}</dt><dd><CountUp value={s.value} /></dd></div>)}
@@ -194,13 +198,14 @@ export function Policy({ data }) {
 }
 
 export function Faq({ data, zaloUrl }) {
+  const { t } = useLanguage();
   if (!data.visible) return null;
   return (
     <section id="faq" className="section">
       <div className="wrap faq-grid">
         <div>
           <h2 data-fx="title">{data.title}</h2>
-          <p>Chưa thấy câu trả lời? <a className="link" href={zaloUrl} target="_blank" rel="noreferrer">Hỏi qua Zalo</a></p>
+          <p>{t('Chưa thấy câu trả lời?')} <a className="link" href={zaloUrl} target="_blank" rel="noreferrer">{t('Hỏi qua Zalo')}</a></p>
         </div>
         <div>
           {data.items.map((f, i) => (
@@ -216,18 +221,33 @@ export function Faq({ data, zaloUrl }) {
 }
 
 export function Footer({ content }) {
+  const { t } = useLanguage();
   const { settings } = content;
   return (
     <footer className="footer">
-      <div className="wrap footer-row">
-        <Brand settings={settings} />
-        <nav aria-label="Liên kết cuối trang">
-          {navLinks(content).map(([id, label]) => <a key={id} href={`#${id}`}>{label}</a>)}
-          {content.policy.visible && <a href="#policy">Chính sách</a>}
-        </nav>
-        <Socials settings={settings} />
-        <p>© {new Date().getFullYear()} {settings.brand}. {settings.address}</p>
-        {settings.disclaimer && <p className="disclaimer">{settings.disclaimer}</p>}
+      <div className="wrap">
+        <div className="footer-top">
+          <div>
+            <Brand settings={settings} />
+            <p>{settings.seoDescription}</p>
+            <Socials settings={settings} />
+          </div>
+          <nav aria-label={t('Liên kết cuối trang')}>
+            {navLinks(content).map(([id, label]) => <a key={id} href={`#${id}`}>{t(label)}</a>)}
+            {content.policy.visible && <a href="#policy">{t('Chính sách')}</a>}
+          </nav>
+          <address>
+            <a href={`tel:${settings.phone.replace(/[^\d+]/g, '')}`}>{settings.phone}</a>
+            <a href={`mailto:${settings.email}`}>{settings.email}</a>
+            <span>{settings.address}</span>
+            <span>{settings.hours}</span>
+          </address>
+        </div>
+        <p className="footer-word" data-parallax aria-hidden="true">{settings.brand}</p>
+        <div className="footer-end">
+          <p>© {new Date().getFullYear()} {settings.brand}</p>
+          {settings.disclaimer && <p>{settings.disclaimer}</p>}
+        </div>
       </div>
     </footer>
   );

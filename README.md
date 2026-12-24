@@ -23,6 +23,11 @@ Cần Node.js 22 trở lên và HTTPS (đặt sau Nginx, Caddy hoặc IIS). Bi�
 - `HOST`: mặc định 127.0.0.1, đặt 0.0.0.0 nếu cần truy cập trực tiếp từ máy khác
 - `DATA_DIR`: nơi lưu dữ liệu, mặc định là thư mục `data`
 
+## Hai ngôn ngữ
+
+Tiếng Việt ở `/`, tiếng Anh ở `/en`. Trong trang quản trị, chọn **English** phía trên biểu mẫu để sửa bản dịch. Ô nào để trống thì trang tiếng Anh dùng chữ tiếng Việt.
+Chữ cố định của giao diện (nút, nhãn biểu mẫu) nằm ở `src/site/i18n.jsx`.
+
 ## Dữ liệu
 
 Mọi thứ nằm trong thư mục `data`: nội dung, ảnh, yêu cầu của khách, mật khẩu (đã băm). Sao lưu thư mục này là đủ.

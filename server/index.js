@@ -11,6 +11,7 @@ const port = Number(process.env.PORT) || 5180;
 const host = process.env.HOST || '127.0.0.1';
 const { app, setupCode, renderHtml } = createApp({ dataDir: path.resolve(process.env.DATA_DIR || path.join(root, 'data')) });
 const server = http.createServer(app);
+const pageInfo = (req) => ({ lang: /^\/en\/?$/.test(req.path) ? 'en' : 'vi', origin: `${req.protocol}://${req.get('host')}` });
 
 if (prod) {
   const dist = path.join(root, 'dist');
@@ -21,7 +22,7 @@ if (prod) {
   const html = fs.readFileSync(path.join(dist, 'index.html'), 'utf8');
   app.use('/assets', express.static(path.join(dist, 'assets'), { maxAge: '1y', immutable: true, fallthrough: false }));
   app.use(express.static(dist, { index: false }));
-  app.get(['/', '/admin'], (req, res) => res.set('Cache-Control', 'no-cache').type('html').send(renderHtml(html)));
+  app.get(['/', '/en', '/admin'], (req, res) => res.set('Cache-Control', 'no-cache').type('html').send(renderHtml(html, pageInfo(req))));
   app.use((req, res) => res.redirect('/'));
 } else {
   const { createServer } = await import('vite');
@@ -29,9 +30,9 @@ if (prod) {
   // Vite phục vụ cả thư mục dự án khi phát triển, nên chặn riêng dữ liệu và mã máy chủ.
   app.use(['/data', '/server'], (req, res) => res.sendStatus(404));
   app.use(vite.middlewares);
-  app.get(['/', '/admin'], async (req, res) => {
+  app.get(['/', '/en', '/admin'], async (req, res) => {
     const html = await vite.transformIndexHtml(req.originalUrl, fs.readFileSync(path.join(root, 'index.html'), 'utf8'));
-    res.type('html').send(renderHtml(html));
+    res.type('html').send(renderHtml(html, pageInfo(req)));
   });
 }
 

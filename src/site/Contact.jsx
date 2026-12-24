@@ -1,19 +1,21 @@
 import { useState } from 'react';
 import { CircleCheck, Clock, Mail, MapPin, MessageCircle, Phone } from 'lucide-react';
 import { api } from '../api.js';
+import { useLanguage } from './i18n.jsx';
 import Socials from './Socials.jsx';
 
 export default function Contact({ data, settings, services, zaloUrl }) {
+  const { t, lang } = useLanguage();
   const [state, setState] = useState({ status: 'idle', error: '' });
 
   async function submit(e) {
     e.preventDefault();
     setState({ status: 'sending', error: '' });
     try {
-      await api('POST', '/contact', Object.fromEntries(new FormData(e.currentTarget)));
+      await api('POST', '/contact', { ...Object.fromEntries(new FormData(e.currentTarget)), lang });
       setState({ status: 'sent', error: '' });
     } catch (err) {
-      setState({ status: 'idle', error: err.message });
+      setState({ status: 'idle', error: t(err.message) });
     }
   }
 
@@ -38,31 +40,31 @@ export default function Contact({ data, settings, services, zaloUrl }) {
         {state.status === 'sent' ? (
           <div className="form form-done" role="status">
             <CircleCheck size={48} aria-hidden="true" />
-            <h3>Đã gửi yêu cầu</h3>
-            <p>Chúng tôi sẽ gọi lại trong giờ làm việc ({settings.hours}).</p>
-            <a className="btn" href={zaloUrl} target="_blank" rel="noreferrer">Nhắn Zalo nếu cần gấp</a>
+            <h3>{t('Đã gửi yêu cầu')}</h3>
+            <p>{t('Chúng tôi sẽ gọi lại trong giờ làm việc')} ({settings.hours}).</p>
+            <a className="btn" href={zaloUrl} target="_blank" rel="noreferrer">{t('Nhắn Zalo nếu cần gấp')}</a>
           </div>
         ) : (
           <form className="form" onSubmit={submit}>
-            <label>Tên của bạn<input name="name" required maxLength={100} autoComplete="name" /></label>
-            <label>Số điện thoại<input name="phone" type="tel" required maxLength={30} autoComplete="tel" /></label>
-            <label className="full">Dịch vụ cần hỗ trợ
+            <label>{t('Tên của bạn')}<input name="name" required maxLength={100} autoComplete="name" /></label>
+            <label>{t('Số điện thoại')}<input name="phone" type="tel" required maxLength={30} autoComplete="tel" /></label>
+            <label className="full">{t('Dịch vụ cần hỗ trợ')}
               <select name="service" defaultValue="">
-                <option value="">Chưa rõ, cần tư vấn</option>
+                <option value="">{t('Chưa rõ, cần tư vấn')}</option>
                 {services.items.map((s, i) => <option key={i}>{s.title}</option>)}
               </select>
             </label>
-            <label className="full">Bạn đang gặp vấn đề gì?<textarea name="text" rows={4} maxLength={3000} /></label>
+            <label className="full">{t('Bạn đang gặp vấn đề gì?')}<textarea name="text" rows={4} maxLength={3000} /></label>
             <input className="trap" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" />
             {state.error && <p className="form-error full" role="alert">{state.error}</p>}
-            <button className="btn full" disabled={state.status === 'sending'}>{state.status === 'sending' ? 'Đang gửi…' : 'Gửi yêu cầu'}</button>
-            <p className="form-note full">Đừng gửi mật khẩu hoặc mã OTP qua biểu mẫu này.</p>
+            <button className="btn full" disabled={state.status === 'sending'}>{t(state.status === 'sending' ? 'Đang gửi…' : 'Gửi yêu cầu')}</button>
+            <p className="form-note full">{t('Đừng gửi mật khẩu hoặc mã OTP qua biểu mẫu này.')}</p>
           </form>
         )}
         </div>
       </div>
       {data.showMap && settings.mapQuery && (
-        <iframe className="map" title={`Bản đồ: ${settings.address}`} loading="lazy" referrerPolicy="no-referrer" src={`https://maps.google.com/maps?q=${encodeURIComponent(settings.mapQuery)}&z=14&output=embed`} />
+        <iframe className="map" title={`${t('Bản đồ')}: ${settings.address}`} loading="lazy" referrerPolicy="no-referrer" src={`https://maps.google.com/maps?q=${encodeURIComponent(settings.mapQuery)}&z=14&output=embed`} />
       )}
     </section>
   );
