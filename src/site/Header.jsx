@@ -10,7 +10,7 @@ export function Brand({ settings }) {
 export function navLinks(content) {
   return [
     ['services', 'Dịch vụ'], ['ads', 'Quảng cáo'], ['about', 'Về chúng tôi'], ['process', 'Quy trình'], ['team', 'Đội ngũ'], ['faq', 'Hỏi đáp'],
-  ].filter(([id]) => content[id].visible);
+  ].filter(([id]) => content[id].visible && content[id].items?.length !== 0);
 }
 
 export default function Header({ content, zaloUrl }) {

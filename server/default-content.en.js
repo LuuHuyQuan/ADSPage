@@ -61,7 +61,7 @@ export const english = {
   },
   ads: {
     title: 'Where should you advertise?',
-    description: 'It depends on what you sell. These are the four channels we run.',
+    description: 'It depends on what you sell. Pick a channel to see what we do and who it suits.',
     items: [
       { title: 'Facebook Ads', text: 'Reach the right people by interests, behaviour and past interactions with you.', points: 'Message ads to Messenger and Zalo\nWebsite conversion ads\nRetargeting for people who viewed a product\nSeveral creatives tested at once', goodFor: 'shops, local services, products that need advice.' },
       { title: 'TikTok Ads', text: 'Short, natural videos that look like what people already watch every day.', points: 'Three-second hooks that keep viewers watching\nFilming at your own shop\nBoosting videos that already perform well\nAds for TikTok Shop', goodFor: 'fashion, cosmetics, food, anything easy to demonstrate.' },

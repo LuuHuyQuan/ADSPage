@@ -35,7 +35,7 @@ const vietnamese = {
     secondaryButton: 'Xem dịch vụ',
   },
   highlights: {
-    visible: true,
+    visible: false,
     items: [
       { title: 'Mở khóa Facebook', text: 'Checkpoint, vô hiệu hóa, bị hack' },
       { title: 'Mở khóa Instagram, TikTok', text: 'Lấy lại quyền truy cập' },
@@ -47,7 +47,7 @@ const vietnamese = {
     visible: true,
     title: 'Mở khóa tài khoản diễn ra thế nào?',
     description: 'Các việc chúng tôi làm sau khi nhận tin nhắn của bạn.',
-    image: photo('1517292987719-0369a794ec0f'),
+    image: '',
     items: [
       { title: 'Tiếp nhận thông tin', text: 'Bạn gửi đường dẫn tài khoản và ảnh chụp thông báo lỗi. Chúng tôi không cần mật khẩu của bạn ở bước này.' },
       { title: 'Xác định lý do bị khóa', text: 'Vi phạm chính sách, đăng nhập bất thường, bị báo cáo hay bị chiếm quyền: mỗi trường hợp có một cách xử lý khác nhau. Chúng tôi nói rõ khả năng thành công trước khi nhận việc.' },
@@ -58,7 +58,7 @@ const vietnamese = {
   ads: {
     visible: true,
     title: 'Chạy quảng cáo ở đâu thì hợp?',
-    description: 'Tùy bạn bán gì. Dưới đây là bốn kênh chúng tôi nhận chạy.',
+    description: 'Tùy bạn bán gì. Bấm vào từng kênh để xem chúng tôi làm gì và hợp với ai.',
     items: [
       { title: 'Facebook Ads', image: photo('1784729553996-1cdaf53711a4'), text: 'Tìm đúng người dựa trên sở thích, hành vi và những ai đã từng tương tác với bạn.', points: 'Quảng cáo tin nhắn đổ về Messenger, Zalo\nQuảng cáo chuyển đổi trên website\nTiếp cận lại người đã xem sản phẩm\nThử nhiều mẫu nội dung cùng lúc', goodFor: 'cửa hàng, dịch vụ địa phương, sản phẩm cần tư vấn.' },
       { title: 'TikTok Ads', image: photo('1795786492110-f77db7a49643'), text: 'Video ngắn, tự nhiên, trông giống nội dung người dùng vẫn xem hằng ngày.', points: 'Kịch bản ba giây đầu giữ chân người xem\nQuay dựng video tại cửa hàng của bạn\nĐẩy mạnh video đang có tương tác tốt\nQuảng cáo cho TikTok Shop', goodFor: 'thời trang, mỹ phẩm, đồ ăn, sản phẩm dễ trình diễn.' },
@@ -92,7 +92,7 @@ const vietnamese = {
     title: 'Dịch vụ',
     description: 'Chọn dịch vụ để xem chi tiết, hoặc gõ vấn đề bạn đang gặp.',
     items: [
-      { title: 'Mở khóa tài khoản', text: 'Khôi phục tài khoản Facebook, Instagram, TikTok bị vô hiệu hóa, dính checkpoint hoặc bị chiếm quyền.', details: 'Chúng tôi kiểm tra tình trạng tài khoản, xác định lý do bị khóa rồi hướng dẫn bạn chuẩn bị giấy tờ và gửi kháng nghị đúng quy trình của nền tảng.', image: photo('1762330462311-f75969906e16', 900), includes: 'Đánh giá khả năng khôi phục trước khi nhận việc\nHồ sơ và nội dung kháng nghị\nHướng dẫn bảo mật để không bị mất lại' },
+      { title: 'Mở khóa tài khoản', text: 'Khôi phục tài khoản Facebook, Instagram, TikTok bị vô hiệu hóa, dính checkpoint hoặc bị chiếm quyền.', details: 'Chúng tôi kiểm tra tình trạng tài khoản, xác định lý do bị khóa rồi hướng dẫn bạn chuẩn bị giấy tờ và gửi kháng nghị đúng quy trình của nền tảng.', image: `${photo('1762330462311-f75969906e16', 900)}&ar=1:1&crop=left`, includes: 'Đánh giá khả năng khôi phục trước khi nhận việc\nHồ sơ và nội dung kháng nghị\nHướng dẫn bảo mật để không bị mất lại' },
       { title: 'Quảng cáo Facebook', text: 'Thiết lập và tối ưu chiến dịch theo tin nhắn, đơn hàng hoặc khách tiềm năng.', details: 'Bao gồm nghiên cứu khách hàng, viết nội dung, thiết kế mẫu quảng cáo, cài đặt đo lường và tối ưu hằng ngày.', image: photo('1563986768494-4dee2763ff3f', 900), includes: 'Nghiên cứu khách hàng và đối thủ\nNội dung, hình ảnh cho từng nhóm quảng cáo\nCài đặt đo lường\nBáo cáo mỗi tuần' },
       { title: 'Quảng cáo TikTok', text: 'Sản xuất video ngắn và phân phối đến đúng nhóm người xem.', details: 'Lên kịch bản, quay dựng video ngắn và chạy quảng cáo để đưa nội dung đến khách hàng phù hợp.', image: photo('1646446855655-451a3a8f19b6', 900), includes: 'Kịch bản và quay dựng video ngắn\nThử nhiều mẫu mở đầu khác nhau\nTối ưu chi phí theo mục tiêu' },
       { title: 'Quảng cáo Instagram', text: 'Chụp ảnh, quay Reels và chạy quảng cáo trên bảng tin, Story, Reels.', details: 'Chúng tôi sắp xếp lại trang Instagram của bạn, làm hình ảnh và Reels, rồi chạy quảng cáo để khách nhắn tin hoặc vào website.', image: photo('1615494487949-f5f68968330e', 900), includes: 'Hình ảnh và Reels cho sản phẩm\nQuảng cáo trên bảng tin, Story và Reels\nBáo cáo mỗi tuần' },

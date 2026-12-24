@@ -34,8 +34,8 @@ export default function Compare({ data }) {
   return (
     <section id="compare" className="section compare dark">
       <div className="wrap compare-grid">
-        <div>
-          <h2 data-fx="">{data.title}</h2>
+        <div data-fx="head">
+          <h2>{data.title}</h2>
           <p>{data.description}</p>
         </div>
         <div className="compare-box light" data-fx="" style={{ '--cut': `${cut}%` }}>

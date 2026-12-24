@@ -13,7 +13,7 @@ import MobileBar from './MobileBar.jsx';
 import Process from './Process.jsx';
 import Services from './Services.jsx';
 import Contact from './Contact.jsx';
-import { About, Faq, Footer, Highlights, Policy, Stats, Team, Testimonials } from './Sections.jsx';
+import { About, Answers, Footer, Highlights, Stats, Team, Testimonials } from './Sections.jsx';
 import { useScrollFx } from './useScrollFx.js';
 import './site.css';
 import './effects.css';
@@ -32,7 +32,6 @@ export default function Site({ content: given, lang: givenLang }) {
   const [lang, setLang] = useState(() => givenLang || langFromPath());
   const content = useMemo(() => full && localize(full, lang), [full, lang]);
   const [error, setError] = useState('');
-
 
   useEffect(() => {
     if (!embedded) api('GET', '/content').then(setFull, (e) => setError(e.message));
@@ -80,9 +79,8 @@ export default function Site({ content: given, lang: givenLang }) {
         <Stats data={content.stats} />
         <Team data={content.team} />
         <Testimonials data={content.testimonials} />
-        <Policy data={content.policy} />
-        <Faq data={content.faq} zaloUrl={zaloUrl} />
         <CallToAction data={content.cta} zaloUrl={zaloUrl} />
+        <Answers faq={content.faq} policy={content.policy} zaloUrl={zaloUrl} />
         <Contact data={content.contact} settings={settings} services={content.services} zaloUrl={zaloUrl} />
       </main>
       <Footer content={content} />

@@ -1,13 +1,21 @@
 /* Trạng thái ẩn chỉ áp dụng khi html có class fx, nên trang vẫn đọc được nếu hiệu ứng không chạy. */
 .fx [data-fx] { transition: opacity .6s ease-out, transform .6s ease-out; transition-delay: calc(var(--i, 0) * 70ms); }
 .fx [data-fx]:not([data-in]) { opacity: 0; transform: translateY(26px); }
+.fx [data-fx]:focus-within { opacity: 1; transform: none; }
 .fx [data-fx=side]:not([data-in]) { transform: translateX(-40px); }
 
-/* Từng bước làm việc: đường kẻ chạy ra trước, chữ hiện theo sau */
+/* Tiêu đề kéo lên từ dưới một đường cắt, câu mô tả hiện theo sau. Khung ngoài đứng yên để đo vị trí. */
+.fx [data-fx=head], .fx [data-fx=head]:not([data-in]) { opacity: 1; transform: none; }
+.fx [data-fx=head] h2 { clip-path: inset(-15% -5%); transition: transform .8s cubic-bezier(.2, .7, .2, 1), clip-path .8s cubic-bezier(.2, .7, .2, 1); }
+.fx [data-fx=head]:not([data-in]) h2 { transform: translateY(70%); clip-path: inset(-15% -5% 110%); }
+.fx [data-fx=head] p { transition: opacity .6s .25s; }
+.fx [data-fx=head]:not([data-in]) p { opacity: 0; }
+
+/* Từng bước: đường kẻ chạy ra trước, chữ hiện theo sau */
 .fx [data-fx=line], .fx [data-fx=line]:not([data-in]) { opacity: 1; transform: none; }
-.fx [data-fx=line]::after { transform-origin: left; transition: transform .8s cubic-bezier(.65, 0, .2, 1); }
+.fx [data-fx=line]::after { transform-origin: left; transition: transform .8s cubic-bezier(.65, 0, .2, 1) calc(var(--i, 0) * 120ms); }
 .fx [data-fx=line]:not([data-in])::after { transform: scaleX(0); }
-.fx [data-fx=line] > * { transition: opacity .6s .15s, transform .6s ease-out .15s, color .3s; }
+.fx [data-fx=line] > * { transition: opacity .6s, transform .6s ease-out, color .3s; transition-delay: calc(.15s + var(--i, 0) * 120ms); }
 .fx [data-fx=line]:not([data-in]) > * { opacity: 0; transform: translateY(20px); }
 
 /* Ảnh mở dần từ một phía. Cắt ở thẻ con vì clip-path trên chính khung làm IntersectionObserver không thấy nó. */
@@ -17,3 +25,28 @@
 .fx :nth-child(even) > [data-fx=photo]:not([data-in]) img { clip-path: inset(0 100% 0 0); }
 
 .fx .photo img { transform: translateY(calc(-5.3% + var(--y, 0) * 5%)); }
+
+/* Lăn qua thì mờ dần và lùi lên, lăn ngược lại thì rõ trở lại. Chạy theo đúng vị trí cuộn, không theo thời gian.
+   Trình duyệt chưa hỗ trợ animation-timeline chỉ mất phần này. */
+@supports (animation-timeline: view()) {
+  .fx main [data-fx] { animation: leave linear forwards; animation-timeline: view(); animation-range: exit calc(100% - 110px) exit calc(100% - 5px); }
+  .fx main [data-fx]:focus-within { animation: none; } /* đang dùng bàn phím ở đâu thì chỗ đó phải rõ */
+  .fx #contact [data-fx] { animation: none; } /* cuối trang vẫn phải rõ để gửi được */
+  .fx main .photo[data-fx] { animation-name: leave-photo; }
+  .fx .hero-texts { animation: leave-hero linear forwards; animation-timeline: view(); animation-range: exit 0% exit 100%; }
+}
+@supports (animation-timeline: view()) {
+  @media (min-width: 761px) {
+    .fx .hero-media { animation: hero-drift linear forwards; animation-timeline: view(); animation-range: exit 0% exit 100%; }
+    .fx .hero { overflow: clip; }
+  }
+}
+@keyframes leave { to { opacity: 0; translate: 0 -28px; } }
+@keyframes leave-photo { to { opacity: .1; scale: .95; } }
+@keyframes leave-hero { to { opacity: 0; translate: 0 50px; } }
+@keyframes hero-drift { to { translate: 0 22%; } }
+
+/* Dải kênh quảng cáo vừa hiện dần vừa mở rộng khi bấm, nên cần cả hai kiểu chuyển động. */
+@media (min-width: 1001px) {
+  .fx .is-row .panel { transition: flex-grow .7s cubic-bezier(.65, 0, .2, 1), opacity .6s ease-out calc(var(--i) * 90ms), transform .6s ease-out calc(var(--i) * 90ms); }
+}

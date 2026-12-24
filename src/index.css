@@ -9,7 +9,7 @@
 .dark { --ink: #fff; --body: #c8d5e8; --blue: var(--sun); --blue-deep: #ffd76e; --on-blue: #10203a; --soft: #ffffff14; --line: #ffffff2e; --field: #ffffff80; }
 .light, .dark { color: var(--body); }
 *, *::before, *::after { box-sizing: border-box; }
-html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+html { scroll-behavior: smooth; scroll-padding-top: 74px; -webkit-text-size-adjust: 100%; }
 body { margin: 0; font: 400 1rem/1.65 var(--text); color: var(--body); background: #fff; -webkit-font-smoothing: antialiased; }
 h1, h2, h3, h4, p, ul, ol, figure, blockquote { margin: 0; padding: 0; }
 ul, ol { list-style: none; }

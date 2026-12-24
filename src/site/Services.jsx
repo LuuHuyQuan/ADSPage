@@ -42,11 +42,11 @@ export default function Services({ data, zaloUrl }) {
     <section id="services" className="section">
       <div className="wrap">
         <div className="services-head">
-          <div>
-            <h2 data-fx="">{data.title}</h2>
+          <div data-fx="head">
+            <h2>{data.title}</h2>
             <p>{data.description}</p>
           </div>
-          <label className="search">
+          <label className="search" data-fx="">
             <Search size={20} aria-hidden="true" />
             <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t('Ví dụ: mất giỏ hàng')} aria-label={t('Tìm dịch vụ')} />
           </label>

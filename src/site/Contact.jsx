@@ -23,8 +23,7 @@ export default function Contact({ data, settings, services, zaloUrl }) {
     <section id="contact" className="contact">
       <div className="wrap contact-grid">
         <div className="contact-info">
-          <h2 data-fx="">{data.title}</h2>
-          <p>{data.description}</p>
+          <div data-fx="head"><h2>{data.title}</h2><p>{data.description}</p></div>
           <ul className="contact-list" data-fx="">
             <li>{t('Điện thoại')}<strong><a href={`tel:${settings.phone.replace(/[^\d+]/g, '')}`}>{settings.phone}</a></strong></li>
             <li>Zalo<strong><a href={zaloUrl} target="_blank" rel="noreferrer">{settings.zalo}</a></strong></li>
@@ -32,7 +31,7 @@ export default function Contact({ data, settings, services, zaloUrl }) {
             <li>{t('Địa chỉ')}<strong>{settings.address}</strong></li>
             <li>{t('Giờ làm việc')}<strong>{settings.hours}</strong></li>
           </ul>
-          <Socials settings={settings} />
+          <div data-fx=""><Socials settings={settings} /></div>
           {data.image && <img className="contact-photo" src={data.image} srcSet={srcSet(data.image)} sizes={SIZES.half} alt="" loading="lazy" />}
         </div>
 
@@ -53,7 +52,7 @@ export default function Contact({ data, settings, services, zaloUrl }) {
                 {services.items.map((s, i) => <option key={i}>{s.title}</option>)}
               </select>
             </label>
-            <label className="full">{t('Bạn đang gặp vấn đề gì?')}<textarea name="text" rows={4} maxLength={3000} /></label>
+            <label className="full">{t('Bạn đang gặp vấn đề gì?')}<textarea name="text" rows={3} maxLength={3000} /></label>
             <input className="trap" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" />
             {state.error && <p className="form-error full" role="alert">{state.error}</p>}
             <button className="btn full" disabled={state.status === 'sending'}>{t(state.status === 'sending' ? 'Đang gửi…' : 'Gửi yêu cầu')}</button>

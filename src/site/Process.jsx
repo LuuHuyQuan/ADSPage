@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { SIZES, srcSet } from './images.js';
 
-/** Bước đang đọc sáng lên và ảnh bên cạnh đổi theo. Trên điện thoại, ảnh nằm ngay dưới từng bước. */
+/** Bước đang đọc sáng lên và ảnh bên cạnh đổi theo. Trên điện thoại, mỗi bước có một ảnh nhỏ bên phải. */
 export default function Process({ data }) {
   const [active, setActive] = useState(0);
   const list = useRef(null);
@@ -25,7 +25,7 @@ export default function Process({ data }) {
     <section id="process" className="section">
       <div className={pictured ? 'wrap process-grid' : 'wrap'}>
         <div>
-          <div className="head" data-fx=""><h2>{data.title}</h2><p>{data.description}</p></div>
+          <div className="head" data-fx="head"><h2>{data.title}</h2><p>{data.description}</p></div>
           <ol className="steps" ref={list}>
             {data.items.map((s, i) => (
               <li key={i} data-fx="line" className={i === active ? 'is-active' : undefined} onPointerEnter={(e) => e.pointerType === 'mouse' && setActive(i)}>
@@ -33,8 +33,8 @@ export default function Process({ data }) {
                 <div>
                   <h3>{s.title}</h3>
                   <p>{s.text}</p>
-                  {s.image && <div className="step-photo">{photo(s, '100vw')}</div>}
                 </div>
+                {s.image && <div className="step-photo">{photo(s, '120px')}</div>}
               </li>
             ))}
           </ol>

@@ -24,9 +24,8 @@ export function About({ data }) {
     <section id="about" className="section about">
       <div className={data.image ? 'wrap about-grid' : 'wrap about-grid is-text'}>
         {data.image && <Photo src={data.image} />}
-        <div data-fx="">
-          <h2>{data.title}</h2>
-          <p>{data.description}</p>
+        <div>
+          <div data-fx="head"><h2>{data.title}</h2><p>{data.description}</p></div>
           <ul className="about-points">{data.points.map((p, i) => <li key={i} data-fx="" style={{ '--i': i + 1 }}>{p.text}</li>)}</ul>
         </div>
       </div>
@@ -57,7 +56,7 @@ export function Team({ data }) {
   return (
     <section id="team" className="section">
       <div className="wrap">
-        <div className="head"><h2 data-fx="">{data.title}</h2><p>{data.description}</p></div>
+        <div className="head" data-fx="head"><h2>{data.title}</h2><p>{data.description}</p></div>
         <div className="team">
           {data.items.map((m, i) => (
             <article key={i} data-fx="" style={{ '--i': i % 4 }}>
@@ -76,7 +75,7 @@ export function Testimonials({ data }) {
   return (
     <section className="section quotes">
       <div className="wrap">
-        <div className="head"><h2 data-fx="">{data.title}</h2></div>
+        <div className="head" data-fx="head"><h2>{data.title}</h2></div>
         <div className="quotes-row">
           {data.items.map((q, i) => (
             <figure key={i} data-fx="" style={{ '--i': i % 3 }}>
@@ -90,38 +89,39 @@ export function Testimonials({ data }) {
   );
 }
 
-export function Policy({ data }) {
-  if (!data.visible || !data.items.length) return null;
-  return (
-    <section id="policy" className="section policy">
-      <div className="wrap">
-        <div className="head"><h2 data-fx="">{data.title}</h2></div>
-        <div className="policy-grid">
-          {data.items.map((p, i) => <div key={i} data-fx="" style={{ '--i': i % 2 }}><h3>{p.title}</h3><p className="prose">{p.text}</p></div>)}
-        </div>
-      </div>
-    </section>
-  );
+function Rows({ name, items, firstOpen = false }) {
+  return items.map(([title, text], i) => (
+    <details key={i} data-fx="" style={{ '--i': i % 6 }} name={name} open={firstOpen && i === 0}>
+      <summary>{title}<Plus size={20} aria-hidden="true" /></summary>
+      <p className="prose">{text}</p>
+    </details>
+  ));
 }
 
-export function Faq({ data, zaloUrl }) {
+/** Câu hỏi và chính sách nằm cạnh nhau. Tắt một phần thì phần còn lại dùng cả chiều ngang. */
+export function Answers({ faq, policy, zaloUrl }) {
   const { t } = useLanguage();
-  if (!data.visible) return null;
+  const hasFaq = faq.visible && faq.items.length > 0;
+  const hasPolicy = policy.visible && policy.items.length > 0;
+  if (!hasFaq && !hasPolicy) return null;
   return (
-    <section id="faq" className="section faq">
-      <div className="wrap faq-grid">
-        <div>
-          <h2 data-fx="">{data.title}</h2>
-          <p>{t('Chưa thấy câu trả lời?')} <a className="link" href={zaloUrl} target="_blank" rel="noreferrer">{t('Hỏi qua Zalo')}</a></p>
-        </div>
-        <div>
-          {data.items.map((f, i) => (
-            <details key={i} data-fx="" name="faq" open={i === 0}>
-              <summary>{f.question}<Plus size={22} aria-hidden="true" /></summary>
-              <p className="prose">{f.answer}</p>
-            </details>
-          ))}
-        </div>
+    <section className="section answers">
+      <div className={hasFaq && hasPolicy ? 'wrap answers-grid' : 'wrap'}>
+        {hasFaq && (
+          <div id="faq">
+            <div className="answers-head" data-fx="head">
+              <h2>{faq.title}</h2>
+              <p>{t('Chưa thấy câu trả lời?')} <a className="link" href={zaloUrl} target="_blank" rel="noreferrer">{t('Hỏi qua Zalo')}</a></p>
+            </div>
+            <Rows name="faq" firstOpen items={faq.items.map((f) => [f.question, f.answer])} />
+          </div>
+        )}
+        {hasPolicy && (
+          <div id="policy">
+            <div className="answers-head" data-fx="head"><h2>{policy.title}</h2></div>
+            <Rows name="policy" items={policy.items.map((p) => [p.title, p.text])} />
+          </div>
+        )}
       </div>
     </section>
   );
@@ -141,7 +141,7 @@ export function Footer({ content }) {
           </div>
           <nav aria-label={t('Liên kết cuối trang')}>
             {navLinks(content).map(([id, label]) => <a key={id} href={`#${id}`}>{t(label)}</a>)}
-            {content.policy.visible && <a href="#policy">{t('Chính sách')}</a>}
+            {content.policy.visible && content.policy.items.length > 0 && <a href="#policy">{t('Chính sách')}</a>}
           </nav>
           <address>
             <a href={`tel:${settings.phone.replace(/[^\d+]/g, '')}`}>{settings.phone}</a>
