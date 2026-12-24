@@ -1,0 +1,227 @@
+import express from 'express';
+import multer from 'multer';
+import crypto from 'node:crypto';
+import fs from 'node:fs';
+import path from 'node:path';
+import { promisify } from 'node:util';
+import { defaultContent } from './default-content.js';
+
+const scrypt = promisify(crypto.scrypt);
+const SESSION_MS = 7 * 24 * 60 * 60 * 1000;
+const MAX_IMAGE_MB = 8;
+const COOKIE = 'fagepage_session';
+
+/** Ép dữ liệu về đúng khuôn mặc định: bỏ trường lạ, sửa kiểu sai, giới hạn độ dài. */
+export function conform(template, value) {
+  if (Array.isArray(template)) {
+    if (!Array.isArray(value)) return template;
+    const blank = blankOf(template[0]);
+    return value.slice(0, 60).map((item) => conform(blank, item));
+  }
+  if (template && typeof template === 'object') {
+    const source = value && typeof value === 'object' ? value : {};
+    return Object.fromEntries(Object.entries(template).map(([k, t]) => [k, conform(t, source[k])]));
+  }
+  if (typeof value !== typeof template) return template;
+  return typeof value === 'string' ? value.slice(0, 5000) : value;
+}
+function blankOf(item) {
+  return Object.fromEntries(Object.entries(item).map(([k, v]) => [k, typeof v === 'boolean' ? false : '']));
+}
+
+/** Nhận diện ảnh bằng nội dung thật của file, không tin đuôi file. SVG bị loại vì có thể chứa mã độc. */
+export function imageExtension(buf) {
+  if (buf.length < 12) return null;
+  if (buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff) return 'jpg';
+  if (buf.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))) return 'png';
+  if (buf.toString('latin1', 0, 4) === 'GIF8') return 'gif';
+  if (buf.toString('latin1', 0, 4) === 'RIFF' && buf.toString('latin1', 8, 12) === 'WEBP') return 'webp';
+  return null;
+}
+
+function limiter(max, windowMs) {
+  const hits = new Map();
+  const live = (ip) => (hits.get(ip) || []).filter((t) => Date.now() - t < windowMs);
+  setInterval(() => { for (const ip of hits.keys()) if (!live(ip).length) hits.delete(ip); }, windowMs).unref();
+  return {
+    blocked: (ip) => live(ip).length >= max,
+    hit: (ip) => hits.set(ip, [...live(ip), Date.now()]),
+    clear: (ip) => hits.delete(ip),
+  };
+}
+
+export function createApp({ dataDir }) {
+  const uploadsDir = path.join(dataDir, 'uploads');
+  fs.mkdirSync(uploadsDir, { recursive: true });
+  const file = (name) => path.join(dataDir, name);
+
+  function readJson(name, fallback) {
+    try {
+      return JSON.parse(fs.readFileSync(file(name), 'utf8'));
+    } catch (err) {
+      if (err.code === 'ENOENT') return fallback;
+      throw new Error(`Không đọc được ${file(name)}: ${err.message}`);
+    }
+  }
+  // Ghi ra file tạm rồi đổi tên, để mất điện giữa chừng không làm hỏng dữ liệu.
+  function writeJson(name, data) {
+    const tmp = file(`${name}.tmp`);
+    fs.writeFileSync(tmp, JSON.stringify(data, null, 2));
+    fs.renameSync(tmp, file(name));
+  }
+
+  const getContent = () => conform(defaultContent, readJson('content.json', {}));
+  const getAdmin = () => readJson('admin.json', null);
+
+  async function setPassword(password) {
+    const salt = crypto.randomBytes(16).toString('hex');
+    const hash = (await scrypt(password, salt, 64)).toString('hex');
+    writeJson('admin.json', { salt, hash });
+  }
+  async function checkPassword(password) {
+    const admin = getAdmin();
+    if (!admin || typeof password !== 'string') return false;
+    return crypto.timingSafeEqual(await scrypt(password, admin.salt, 64), Buffer.from(admin.hash, 'hex'));
+  }
+
+  const setupCode = getAdmin() ? null : crypto.randomBytes(12).toString('hex');
+  const sessions = new Map();
+  const logins = limiter(8, 15 * 60 * 1000);
+  const contacts = limiter(5, 10 * 60 * 1000);
+
+  const tokenOf = (req) =>
+    (req.headers.cookie || '').split(/;\s*/).find((c) => c.startsWith(`${COOKIE}=`))?.slice(COOKIE.length + 1);
+  function isAuthed(req) {
+    const expires = sessions.get(tokenOf(req));
+    return Boolean(expires && expires > Date.now());
+  }
+  const cookieOptions = (req) => ({ httpOnly: true, sameSite: 'strict', secure: req.secure, path: '/' });
+  function startSession(req, res) {
+    for (const [t, exp] of sessions) if (exp < Date.now()) sessions.delete(t);
+    const token = crypto.randomBytes(32).toString('hex');
+    sessions.set(token, Date.now() + SESSION_MS);
+    res.cookie(COOKIE, token, { ...cookieOptions(req), maxAge: SESSION_MS });
+  }
+  const requireAuth = (req, res, next) =>
+    isAuthed(req) ? next() : res.status(401).json({ error: 'Phiên đăng nhập đã hết. Hãy đăng nhập lại.' });
+  const passwordProblem = (p) =>
+    typeof p !== 'string' || p.length < 8 || p.length > 200 ? 'Mật khẩu cần có ít nhất 8 ký tự.' : null;
+
+  const app = express();
+  app.disable('x-powered-by');
+  app.set('trust proxy', 'loopback');
+  app.use((req, res, next) => {
+    res.set({ 'X-Content-Type-Options': 'nosniff', 'X-Frame-Options': 'SAMEORIGIN', 'Referrer-Policy': 'strict-origin-when-cross-origin' });
+    next();
+  });
+  app.use('/uploads', express.static(uploadsDir, { maxAge: '30d', immutable: true, fallthrough: false }));
+
+  const api = express.Router();
+  api.use(express.json({ limit: '1mb' }));
+  api.use((req, res, next) => { res.set('Cache-Control', 'no-store'); next(); });
+
+  api.get('/content', (req, res) => res.json(getContent()));
+
+  api.post('/contact', (req, res) => {
+    const clean = (v, max) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
+    const body = req.body || {};
+    if (body.website) return res.json({ ok: true }); // ô ẩn, chỉ bot mới điền
+    const message = { name: clean(body.name, 100), phone: clean(body.phone, 30), service: clean(body.service, 150), text: clean(body.text, 3000) };
+    if (!message.name) return res.status(400).json({ error: 'Hãy nhập tên của bạn.' });
+    if (message.phone.replace(/\D/g, '').length < 9) return res.status(400).json({ error: 'Số điện thoại chưa đúng. Hãy kiểm tra lại.' });
+    if (contacts.blocked(req.ip)) return res.status(429).json({ error: 'Bạn đã gửi nhiều lần. Hãy thử lại sau 10 phút hoặc nhắn Zalo.' });
+    contacts.hit(req.ip);
+    const all = readJson('messages.json', []);
+    writeJson('messages.json', [{ id: crypto.randomUUID(), at: new Date().toISOString(), read: false, ...message }, ...all].slice(0, 5000));
+    res.json({ ok: true });
+  });
+
+  api.get('/session', (req, res) => res.json({ authed: isAuthed(req), needsSetup: !getAdmin() }));
+
+  api.post('/setup', async (req, res) => {
+    if (getAdmin()) return res.status(409).json({ error: 'Mật khẩu quản trị đã được tạo.' });
+    if (!setupCode || req.body?.code !== setupCode) return res.status(403).json({ error: 'Liên kết thiết lập không đúng. Hãy mở liên kết mới nhất trong cửa sổ chạy máy chủ.' });
+    const problem = passwordProblem(req.body.password);
+    if (problem) return res.status(400).json({ error: problem });
+    await setPassword(req.body.password);
+    startSession(req, res);
+    res.json({ ok: true });
+  });
+
+  api.post('/login', async (req, res) => {
+    if (logins.blocked(req.ip)) return res.status(429).json({ error: 'Sai mật khẩu quá nhiều lần. Hãy thử lại sau 15 phút.' });
+    logins.hit(req.ip);
+    if (!(await checkPassword(req.body?.password))) return res.status(401).json({ error: 'Mật khẩu không đúng.' });
+    logins.clear(req.ip);
+    startSession(req, res);
+    res.json({ ok: true });
+  });
+
+  api.post('/logout', (req, res) => {
+    sessions.delete(tokenOf(req));
+    res.clearCookie(COOKIE, cookieOptions(req));
+    res.json({ ok: true });
+  });
+
+  api.use('/admin', requireAuth);
+
+  api.put('/admin/content', (req, res) => {
+    if (!req.body || typeof req.body !== 'object' || !req.body.settings) return res.status(400).json({ error: 'Dữ liệu không hợp lệ.' });
+    const content = conform(defaultContent, req.body);
+    if (fs.existsSync(file('content.json'))) fs.copyFileSync(file('content.json'), file('content.backup.json'));
+    writeJson('content.json', content);
+    res.json(content);
+  });
+
+  api.post('/admin/password', async (req, res) => {
+    if (!(await checkPassword(req.body?.current))) return res.status(400).json({ error: 'Mật khẩu hiện tại không đúng.' });
+    const problem = passwordProblem(req.body.password);
+    if (problem) return res.status(400).json({ error: problem });
+    await setPassword(req.body.password);
+    sessions.clear();
+    startSession(req, res);
+    res.json({ ok: true });
+  });
+
+  const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: MAX_IMAGE_MB * 1024 * 1024, files: 1 } });
+  api.post('/admin/upload', upload.single('image'), (req, res) => {
+    const ext = req.file && imageExtension(req.file.buffer);
+    if (!ext) return res.status(400).json({ error: 'File này không phải ảnh JPG, PNG, WebP hoặc GIF.' });
+    const name = `${crypto.randomUUID()}.${ext}`;
+    fs.writeFileSync(path.join(uploadsDir, name), req.file.buffer);
+    res.json({ url: `/uploads/${name}` });
+  });
+
+  api.get('/admin/messages', (req, res) => res.json(readJson('messages.json', [])));
+  api.patch('/admin/messages/:id', (req, res) => {
+    writeJson('messages.json', readJson('messages.json', []).map((m) => (m.id === req.params.id ? { ...m, read: Boolean(req.body?.read) } : m)));
+    res.json({ ok: true });
+  });
+  api.delete('/admin/messages/:id', (req, res) => {
+    writeJson('messages.json', readJson('messages.json', []).filter((m) => m.id !== req.params.id));
+    res.json({ ok: true });
+  });
+
+  api.use((req, res) => res.status(404).json({ error: 'Không tìm thấy.' }));
+  api.use((err, req, res, next) => {
+    if (res.headersSent) return next(err);
+    if (err.code === 'LIMIT_FILE_SIZE') return res.status(413).json({ error: `Ảnh lớn hơn ${MAX_IMAGE_MB} MB. Hãy chọn ảnh nhỏ hơn.` });
+    const status = err.status || (err instanceof multer.MulterError ? 400 : 500);
+    if (status >= 500) console.error(err);
+    res.status(status).json({ error: status >= 500 ? 'Máy chủ gặp lỗi. Xem chi tiết trong cửa sổ chạy máy chủ.' : 'Yêu cầu không hợp lệ.' });
+  });
+  app.use('/api', api);
+
+  /** Chèn tiêu đề, mô tả và nội dung vào HTML để trang hiện ngay, không phải chờ tải. */
+  function renderHtml(html) {
+    const content = getContent();
+    const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+    const json = JSON.stringify(content).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
+    return html
+      .replace('__TITLE__', () => esc(content.settings.seoTitle))
+      .replace('__DESCRIPTION__', () => esc(content.settings.seoDescription))
+      .replace('<!--content-->', () => `<script>window.__CONTENT__=${json}</script>`);
+  }
+
+  return { app, setupCode, renderHtml };
+}

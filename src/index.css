@@ -1,0 +1,26 @@
+:root {
+  --ink: #06163a;
+  --body: #42506f;
+  --cobalt: #1746ff;
+  --cobalt-deep: #0f35d1;
+  --sky: #e8efff;
+  --line: #d3def7;
+  --mint: #1fd18a;
+  --coral: #ff6a55;
+  --display: 'Bricolage Grotesque Variable', 'Be Vietnam Pro', sans-serif;
+  --text: 'Be Vietnam Pro', system-ui, sans-serif;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body { margin: 0; font: 400 1rem/1.65 var(--text); color: var(--body); background: #fff; -webkit-font-smoothing: antialiased; }
+h1, h2, h3, h4, p, ul, ol, figure, blockquote { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+img { display: block; max-width: 100%; }
+a { color: inherit; text-decoration: none; }
+button, input, textarea, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid #ffb020; outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0s !important; transition-duration: .01ms !important; }
+}
