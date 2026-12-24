@@ -5,7 +5,7 @@ export default function CallToAction({ data, zaloUrl }) {
   const { t } = useLanguage();
   if (!data.visible) return null;
   return (
-    <section className={data.image ? 'cta' : 'cta is-text'}>
+    <section className={data.image ? 'cta dark' : 'cta dark is-text'}>
       {data.image && <Photo src={data.image} />}
       <div className="cta-text">
         <h2>{data.title}</h2>

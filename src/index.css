@@ -1,12 +1,13 @@
 :root {
-  --ink: #1d2127;
-  --body: #4a5059;
-  --blue: #1a5fb4;
-  --blue-deep: #164a8c;
-  --soft: #f4f5f6;
-  --line: #dddfe3;
+  --navy: #0e2c57;
+  --navy-deep: #091f3f;
+  --sun: #ffc83a;
   --text: 'Be Vietnam Pro', system-ui, sans-serif;
 }
+/* Đổi nền của một phần chỉ cần đổi class, chữ và nút bên trong tự đổi màu theo. */
+:root, .light { --ink: #10203a; --body: #46536a; --blue: #1657c4; --blue-deep: #0f429a; --on-blue: #fff; --soft: #eaf1fb; --line: #d5dfed; --field: #97a6bd; }
+.dark { --ink: #fff; --body: #c8d5e8; --blue: var(--sun); --blue-deep: #ffd76e; --on-blue: #10203a; --soft: #ffffff14; --line: #ffffff2e; --field: #ffffff80; }
+.light, .dark { color: var(--body); }
 *, *::before, *::after { box-sizing: border-box; }
 html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
 body { margin: 0; font: 400 1rem/1.65 var(--text); color: var(--body); background: #fff; -webkit-font-smoothing: antialiased; }

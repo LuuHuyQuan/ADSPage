@@ -55,7 +55,7 @@ export function Stats({ data }) {
   const { t } = useLanguage();
   if (!data.visible) return null;
   return (
-    <section className="stats" aria-label={t('Thông tin nhanh')}>
+    <section className="stats dark" aria-label={t('Thông tin nhanh')}>
       <dl className="wrap">
         {data.items.map((s, i) => <div key={i}><dt>{s.label}</dt><dd>{s.value}</dd></div>)}
       </dl>
@@ -167,7 +167,7 @@ export function Footer({ content }) {
   const { t } = useLanguage();
   const { settings } = content;
   return (
-    <footer className="footer">
+    <footer className="footer dark">
       <div className="wrap">
         <div className="footer-top">
           <div>

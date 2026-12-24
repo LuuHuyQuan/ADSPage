@@ -9,5 +9,5 @@ export function srcSet(src) {
 export const SIZES = {
   hero: '(max-width: 760px) 100vw, 52vw',
   half: '(max-width: 760px) 100vw, 50vw',
-  card: '(max-width: 900px) 46vw, 270px',
+  card: '(max-width: 900px) 64vw, 430px',
 };

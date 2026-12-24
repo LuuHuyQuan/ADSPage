@@ -38,7 +38,7 @@ export default function Hero({ hero, zaloUrl }) {
 
   return (
     <section
-      className="hero" aria-roledescription={t('băng ảnh')} aria-label={t('Giới thiệu')}
+      className="hero dark" aria-roledescription={t('băng ảnh')} aria-label={t('Giới thiệu')}
       onPointerEnter={(e) => e.pointerType === 'mouse' && setHeld(true)}
       onPointerLeave={() => setHeld(false)}
       onFocus={(e) => e.target.matches(':focus-visible') && setHeld(true)}
@@ -78,10 +78,10 @@ export default function Hero({ hero, zaloUrl }) {
               <button type="button" onClick={() => go(now - 1)} aria-label={t('Ảnh trước')}><ArrowLeft size={20} /></button>
               <button type="button" onClick={() => go(now + 1)} aria-label={t('Ảnh sau')}><ArrowRight size={20} /></button>
               <button type="button" onClick={() => setPlaying(!playing)} aria-label={t(playing ? 'Dừng tự chuyển ảnh' : 'Tự chuyển ảnh')}>{playing ? <Pause size={18} /> : <Play size={18} />}</button>
-              <div className="hero-dots">
+              <div className={playing && !held ? 'hero-dots is-running' : 'hero-dots'} style={{ '--slide': `${SLIDE_MS}ms` }}>
                 {slides.map((s, i) => (
                   <button type="button" key={i} aria-label={`${t('Ảnh')} ${i + 1}: ${s.title}`} aria-current={i === now} onClick={() => go(i)}>
-                    {i + 1}
+                    <i />
                   </button>
                 ))}
               </div>

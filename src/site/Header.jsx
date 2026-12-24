@@ -4,7 +4,7 @@ import { LanguageSwitch, useLanguage } from './i18n.jsx';
 
 export function Brand({ settings }) {
   if (settings.logo) return <img className="brand-logo" src={settings.logo} alt={settings.brand} />;
-  return <span className="brand">{settings.brand}</span>;
+  return <span className="brand"><span className="brand-mark" aria-hidden="true">{settings.brand.trim()[0]}</span>{settings.brand}</span>;
 }
 
 export function navLinks(content) {
@@ -26,7 +26,7 @@ export default function Header({ content, zaloUrl }) {
 
   return (
     <header className="header">
-      <div className="topbar">
+      <div className="topbar dark">
         <div className="wrap">
           <a href={`tel:${settings.phone.replace(/[^\d+]/g, '')}`}>Hotline: {settings.phone}</a>
           <a href={`mailto:${settings.email}`}>{settings.email}</a>

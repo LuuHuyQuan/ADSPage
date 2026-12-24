@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { Search, X } from 'lucide-react';
+import { ArrowRight, Search, X } from 'lucide-react';
 import { useLanguage } from './i18n.jsx';
 import { SIZES, srcSet } from './images.js';
 import { lines } from './lines.js';
@@ -31,10 +31,10 @@ export default function Services({ data, zaloUrl }) {
   const others = found.filter((s) => !s.image);
   const card = (s, i) => (
     <button type="button" key={`${s.title}-${i}`} data-fx="" style={{ '--i': i % 4 }} className="service" onClick={() => open(s)}>
-      {s.image && <img src={s.image} srcSet={srcSet(s.image)} sizes={SIZES.card} alt="" loading="lazy" />}
+      {s.image && <span className="service-photo"><img src={s.image} srcSet={srcSet(s.image)} sizes={SIZES.card} alt="" loading="lazy" /></span>}
       <span className="service-title">{s.title}</span>
       <span className="service-text">{s.text}</span>
-      {!s.image && <span className="service-more">{t('Chi tiết')}</span>}
+      {!s.image && <span className="service-more"><ArrowRight size={20} aria-hidden="true" /></span>}
     </button>
   );
 
@@ -59,7 +59,7 @@ export default function Services({ data, zaloUrl }) {
         </p>
       </div>
 
-      <dialog ref={dialog} className="dialog" aria-labelledby="service-title" onClick={(e) => e.target === dialog.current && close()}>
+      <dialog ref={dialog} className="dialog light" aria-labelledby="service-title" onClick={(e) => e.target === dialog.current && close()}>
         {active && (
           <div className="dialog-inner">
             <button type="button" className="dialog-close" onClick={close} aria-label={t('Đóng')}><X /></button>

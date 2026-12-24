@@ -32,13 +32,13 @@ export default function Compare({ data }) {
   const [cut, setCut] = useState(50);
   if (!data.visible) return null;
   return (
-    <section id="compare" className="section compare">
+    <section id="compare" className="section compare dark">
       <div className="wrap compare-grid">
         <div>
           <h2 data-fx="">{data.title}</h2>
           <p>{data.description}</p>
         </div>
-        <div className="compare-box" data-fx="" style={{ '--cut': `${cut}%` }}>
+        <div className="compare-box light" data-fx="" style={{ '--cut': `${cut}%` }}>
           <PageMock live title={data.afterTitle} text={data.afterText} image={data.image} />
           <div className="compare-before"><PageMock title={data.beforeTitle} text={data.beforeText} image={data.image} /></div>
           <span className="compare-tag">{t('Trước')}</span>
