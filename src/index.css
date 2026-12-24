@@ -1,13 +1,10 @@
 :root {
-  --ink: #06163a;
-  --body: #42506f;
-  --cobalt: #1746ff;
-  --cobalt-deep: #0f35d1;
-  --sky: #e8efff;
-  --line: #d3def7;
-  --mint: #1fd18a;
-  --coral: #ff6a55;
-  --display: 'Bricolage Grotesque Variable', 'Be Vietnam Pro', sans-serif;
+  --ink: #1d2127;
+  --body: #4a5059;
+  --blue: #1a5fb4;
+  --blue-deep: #164a8c;
+  --soft: #f4f5f6;
+  --line: #dddfe3;
   --text: 'Be Vietnam Pro', system-ui, sans-serif;
 }
 *, *::before, *::after { box-sizing: border-box; }

@@ -1,7 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
-import { Check, Plus, UserRound } from 'lucide-react';
-import { Icon } from '../icons.jsx';
+import { useState } from 'react';
+import { Plus, UserRound } from 'lucide-react';
 import { useLanguage } from './i18n.jsx';
+import Photo from './Photo.jsx';
 import Socials from './Socials.jsx';
 import { Brand, navLinks } from './Header.jsx';
 
@@ -11,47 +11,23 @@ export function Highlights({ data }) {
     <div className="wrap">
       <ul className="highlights">
         {data.items.map((h, i) => (
-          <li key={i}>
-            <Icon name={h.icon} size={28} />
-            <div><strong>{h.title}</strong><span>{h.text}</span></div>
-          </li>
+          <li key={i}><strong>{h.title}</strong><span>{h.text}</span></li>
         ))}
       </ul>
     </div>
   );
 }
 
-/** Hình minh họa hiện khi chưa tải ảnh lên. */
-function ReportArt() {
-  const { t } = useLanguage();
-  const bars = [34, 46, 40, 58, 66, 61, 82, 96];
-  return (
-    <div className="report" aria-hidden="true">
-      <p>{t('Tin nhắn từ khách, theo tuần')}</p>
-      <div className="bars">{bars.map((h, i) => <i key={i} style={{ height: `${h}%` }} />)}</div>
-    </div>
-  );
-}
-
 export function About({ data }) {
-  const { t } = useLanguage();
   if (!data.visible) return null;
   return (
-    <section id="about" className="section about" data-panel>
-      <div className="wrap about-grid">
-        <div className="about-art">
-          <div data-fx="wipe">{data.image ? <img className="about-photo" src={data.image} alt="" loading="lazy" /> : <ReportArt />}</div>
-          <div className="chat" aria-hidden="true">
-            <p className="bubble" data-fx="pop" style={{ '--i': 5 }}>{t('Cho mình hỏi giá mẫu này với ạ')}</p>
-            <p className="bubble is-reply" data-fx="pop" style={{ '--i': 12 }}>{t('Dạ em gửi anh/chị bảng giá ngay')}</p>
-          </div>
-        </div>
-        <div>
-          <h2 data-fx="title">{data.title}</h2>
+    <section id="about" className="section about">
+      <div className={data.image ? 'wrap about-grid' : 'wrap about-grid is-text'}>
+        {data.image && <Photo src={data.image} />}
+        <div data-fx="">
+          <h2>{data.title}</h2>
           <p>{data.description}</p>
-          <ul className="points">
-            {data.points.map((p, i) => <li key={i} data-fx="right" style={{ '--i': i }}><Check size={22} strokeWidth={2.600} aria-hidden="true" />{p.text}</li>)}
-          </ul>
+          <ul className="points">{data.points.map((p, i) => <li key={i}>{p.text}</li>)}</ul>
         </div>
       </div>
     </section>
@@ -63,10 +39,10 @@ export function Process({ data }) {
   return (
     <section id="process" className="section">
       <div className="wrap">
-        <div className="head"><h2 data-fx="title">{data.title}</h2><p>{data.description}</p></div>
+        <div className="head"><h2 data-fx="">{data.title}</h2><p>{data.description}</p></div>
         <ol className="steps">
           {data.items.map((s, i) => (
-            <li key={i}><span className="step-time">{s.time}</span><h3>{s.title}</h3><p>{s.text}</p></li>
+            <li key={i} data-fx="" style={{ '--i': i }}><span className="step-time">{s.time}</span><h3>{s.title}</h3><p>{s.text}</p></li>
           ))}
         </ol>
       </div>
@@ -74,40 +50,13 @@ export function Process({ data }) {
   );
 }
 
-/** Đếm từ 0 lên khi vào khung nhìn. Giá trị không phải một số đơn (như 7/7) thì hiện nguyên. */
-function CountUp({ value }) {
-  const ref = useRef(null);
-  const [shown, setShown] = useState(value);
-  useEffect(() => {
-    setShown(value);
-    const [, digits, suffix] = value.match(/^(\d+)(\D*)$/) || [];
-    if (!(Number(digits) > 1) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    let frame;
-    const observer = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting) return;
-      observer.disconnect();
-      const start = performance.now();
-      const tick = (t) => {
-        const k = Math.min(1, Math.max(0, (t - start) / 1400));
-        setShown(Math.round(Number(digits) * (1 - (1 - k) ** 3)) + suffix);
-        if (k < 1) frame = requestAnimationFrame(tick);
-      };
-      frame = requestAnimationFrame(tick);
-    }, { threshold: 0.6 });
-    observer.observe(ref.current);
-    return () => { observer.disconnect(); cancelAnimationFrame(frame); };
-  }, [value]);
-  return <span ref={ref}>{shown}</span>;
-}
-
 export function Stats({ data }) {
   const { t } = useLanguage();
   if (!data.visible) return null;
   return (
-    <section className="stats" aria-label={t('Thông tin nhanh')} data-panel data-parallax>
-      {data.image && <img className="stats-photo" src={data.image} alt="" loading="lazy" />}
+    <section className="stats" aria-label={t('Thông tin nhanh')}>
       <dl className="wrap">
-        {data.items.map((s, i) => <div key={i}><dt>{s.label}</dt><dd><CountUp value={s.value} /></dd></div>)}
+        {data.items.map((s, i) => <div key={i}><dt>{s.label}</dt><dd>{s.value}</dd></div>)}
       </dl>
     </section>
   );
@@ -121,24 +70,17 @@ function Portrait({ person }) {
 
 export function Team({ data }) {
   if (!data.visible || !data.items.length) return null;
-  const [lead, ...others] = data.items;
   return (
     <section id="team" className="section">
       <div className="wrap">
-        <div className="head"><h2 data-fx="title">{data.title}</h2><p>{data.description}</p></div>
-        <div className={others.length ? 'team' : 'team is-solo'}>
-          <article className="lead" data-fx="unveil">
-            <Portrait person={lead} />
-            <div><h3>{lead.name}</h3><strong>{lead.role}</strong><p>{lead.text}</p></div>
-          </article>
-          <div className="members">
-            {others.map((m, i) => (
-              <article key={i} data-fx="unveil" style={{ '--i': i }}>
-                <Portrait person={m} />
-                <div><h3>{m.name}</h3><strong>{m.role}</strong><p>{m.text}</p></div>
-              </article>
-            ))}
-          </div>
+        <div className="head"><h2 data-fx="">{data.title}</h2><p>{data.description}</p></div>
+        <div className="team">
+          {data.items.map((m, i) => (
+            <article key={i} data-fx="" style={{ '--i': i % 4 }}>
+              <Portrait person={m} />
+              <h3>{m.name}</h3><strong>{m.role}</strong><p>{m.text}</p>
+            </article>
+          ))}
         </div>
       </div>
     </section>
@@ -150,10 +92,10 @@ export function Testimonials({ data }) {
   return (
     <section className="section quotes">
       <div className="wrap">
-        <div className="head"><h2 data-fx="title">{data.title}</h2></div>
-        <div className="quotes-row" tabIndex={0} role="group" aria-label={data.title}>
+        <div className="head"><h2 data-fx="">{data.title}</h2></div>
+        <div className="quotes-row">
           {data.items.map((q, i) => (
-            <figure key={i} data-fx="card" style={{ '--i': i % 3 }}>
+            <figure key={i} data-fx="" style={{ '--i': i % 3 }}>
               <blockquote>{q.text}</blockquote>
               <figcaption><Portrait person={q} /><div><strong>{q.name}</strong><span>{q.role}</span></div></figcaption>
             </figure>
@@ -178,12 +120,12 @@ export function Policy({ data }) {
   return (
     <section id="policy" className="section policy">
       <div className="wrap">
-        <div className="head"><h2 data-fx="title">{data.title}</h2></div>
-        <div className="policy-grid" data-fx="rise">
+        <div className="head"><h2 data-fx="">{data.title}</h2></div>
+        <div className="policy-grid" data-fx="">
           <div role="tablist" aria-label={data.title} onKeyDown={onKeyDown}>
             {data.items.map((p, i) => (
               <button key={i} type="button" role="tab" id={`tab-${i}`} aria-controls="policy-panel" aria-selected={i === active} tabIndex={i === active ? 0 : -1} onClick={() => setActive(i)}>
-                <Icon name={p.icon} size={22} />{p.title}
+                {p.title}
               </button>
             ))}
           </div>
@@ -204,12 +146,12 @@ export function Faq({ data, zaloUrl }) {
     <section id="faq" className="section">
       <div className="wrap faq-grid">
         <div>
-          <h2 data-fx="title">{data.title}</h2>
+          <h2 data-fx="">{data.title}</h2>
           <p>{t('Chưa thấy câu trả lời?')} <a className="link" href={zaloUrl} target="_blank" rel="noreferrer">{t('Hỏi qua Zalo')}</a></p>
         </div>
         <div>
           {data.items.map((f, i) => (
-            <details key={i} name="faq" open={i === 0} data-fx="right" style={{ '--i': i }}>
+            <details key={i} name="faq" open={i === 0}>
               <summary>{f.question}<Plus size={22} aria-hidden="true" /></summary>
               <p className="prose">{f.answer}</p>
             </details>
@@ -243,7 +185,6 @@ export function Footer({ content }) {
             <span>{settings.hours}</span>
           </address>
         </div>
-        <p className="footer-word" data-parallax aria-hidden="true">{settings.brand}</p>
         <div className="footer-end">
           <p>© {new Date().getFullYear()} {settings.brand}</p>
           {settings.disclaimer && <p>{settings.disclaimer}</p>}

@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { CircleCheck, Clock, Mail, MapPin, MessageCircle, Phone } from 'lucide-react';
 import { api } from '../api.js';
 import { useLanguage } from './i18n.jsx';
 import Socials from './Socials.jsx';
@@ -20,26 +19,25 @@ export default function Contact({ data, settings, services, zaloUrl }) {
   }
 
   return (
-    <section id="contact" className="contact" data-panel>
+    <section id="contact" className="contact">
       <div className="wrap contact-grid">
         <div className="contact-info">
-          <h2 data-fx="title">{data.title}</h2>
+          <h2 data-fx="">{data.title}</h2>
           <p>{data.description}</p>
-          <ul className="contact-list" data-fx="left">
-            <li><Phone size={22} aria-hidden="true" /><a href={`tel:${settings.phone.replace(/[^\d+]/g, '')}`}>{settings.phone}</a></li>
-            <li><MessageCircle size={22} aria-hidden="true" /><a href={zaloUrl} target="_blank" rel="noreferrer">Zalo: {settings.zalo}</a></li>
-            <li><Mail size={22} aria-hidden="true" /><a href={`mailto:${settings.email}`}>{settings.email}</a></li>
-            <li><MapPin size={22} aria-hidden="true" />{settings.address}</li>
-            <li><Clock size={22} aria-hidden="true" />{settings.hours}</li>
+          <ul className="contact-list" data-fx="">
+            <li>{t('Điện thoại')}<strong><a href={`tel:${settings.phone.replace(/[^\d+]/g, '')}`}>{settings.phone}</a></strong></li>
+            <li>Zalo<strong><a href={zaloUrl} target="_blank" rel="noreferrer">{settings.zalo}</a></strong></li>
+            <li>Email<strong><a href={`mailto:${settings.email}`}>{settings.email}</a></strong></li>
+            <li>{t('Địa chỉ')}<strong>{settings.address}</strong></li>
+            <li>{t('Giờ làm việc')}<strong>{settings.hours}</strong></li>
           </ul>
           <Socials settings={settings} />
           {data.image && <img className="contact-photo" src={data.image} alt="" loading="lazy" />}
         </div>
 
-        <div data-fx="rise">
+        <div data-fx="">
         {state.status === 'sent' ? (
           <div className="form form-done" role="status">
-            <CircleCheck size={48} aria-hidden="true" />
             <h3>{t('Đã gửi yêu cầu')}</h3>
             <p>{t('Chúng tôi sẽ gọi lại trong giờ làm việc')} ({settings.hours}).</p>
             <a className="btn" href={zaloUrl} target="_blank" rel="noreferrer">{t('Nhắn Zalo nếu cần gấp')}</a>

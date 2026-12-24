@@ -7,7 +7,7 @@ import Hero from './Hero.jsx';
 import Channels from './Channels.jsx';
 import Recovery from './Recovery.jsx';
 import Compare from './Compare.jsx';
-import { CallToAction, Platforms } from './Banners.jsx';
+import CallToAction from './CallToAction.jsx';
 import { LanguageContext, langFromPath, useLanguage } from './i18n.jsx';
 import Services from './Services.jsx';
 import Contact from './Contact.jsx';
@@ -58,8 +58,7 @@ export default function Site() {
     switchTo(next) {
       if (next === lang) return;
       window.history.pushState(null, '', (next === 'en' ? '/en' : '/') + window.location.hash);
-      const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      if (document.startViewTransition && !calm) document.startViewTransition(() => flushSync(() => setLang(next)));
+      if (document.startViewTransition) document.startViewTransition(() => flushSync(() => setLang(next)));
       else setLang(next);
     },
   }), [lang]);
@@ -77,9 +76,8 @@ export default function Site() {
       <main id="main">
         <Hero hero={content.hero} zaloUrl={zaloUrl} />
         <Highlights data={content.highlights} />
-        <Platforms />
         <Services data={content.services} zaloUrl={zaloUrl} />
-        <Compare data={content.compare} brand={settings.brand} />
+        <Compare data={content.compare} />
         <Recovery data={content.recovery} />
         <Channels data={content.ads} />
         <About data={content.about} />

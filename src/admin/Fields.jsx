@@ -2,7 +2,6 @@ import { useId, useRef, useState } from 'react';
 import { ArrowDown, ArrowUp, ImagePlus, Plus, Trash2 } from 'lucide-react';
 import { api } from '../api.js';
 import { isTranslatable } from '../../shared/languages.js';
-import { ICONS, Icon } from '../icons.jsx';
 
 function ImageField({ value, onChange, labelId, onExpired }) {
   const input = useRef(null);
@@ -63,7 +62,7 @@ function ListField({ field, value, onChange, onExpired, lang }) {
   };
   const add = () => {
     const key = nextKey.current++;
-    const blank = Object.fromEntries(field.fields.map((f) => [f.key, f.type === 'toggle' ? false : f.type === 'icon' ? 'shield' : f.type === 'select' ? 'center' : '']));
+    const blank = Object.fromEntries(field.fields.map((f) => [f.key, f.type === 'toggle' ? false : f.type === 'select' ? 'center' : '']));
     for (const f of field.fields) if (typeof blank[f.key] === 'string' && isTranslatable(f.key)) blank[`${f.key}_en`] = '';
     setKeys([...keys, key]);
     setOpen(key);
@@ -80,7 +79,7 @@ function ListField({ field, value, onChange, onExpired, lang }) {
           <div className="ad-item" key={keys[i]}>
             <div className="ad-item-head">
               <button type="button" className="ad-item-title" aria-expanded={isOpen} onClick={() => setOpen(isOpen ? null : keys[i])}>
-                {item.photo || item.image ? <img src={item.photo || item.image} alt="" /> : item.icon && <Icon name={item.icon} size={20} />}
+                {(item.photo || item.image) && <img src={item.photo || item.image} alt="" />}
                 <span>{title}</span>
                 <em>{isOpen ? 'Thu gọn' : 'Sửa'}</em>
               </button>
@@ -121,14 +120,6 @@ function Field({ field, value, onChange, onExpired, lang, original }) {
         <div className="ad-row">
           <select id={id} value={value} onChange={(e) => onChange(e.target.value)}>
             {Object.entries(field.options).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
-          </select>
-        </div>
-      )}
-      {field.type === 'icon' && (
-        <div className="ad-row">
-          <Icon name={value} />
-          <select id={id} value={value} onChange={(e) => onChange(e.target.value)}>
-            {Object.entries(ICONS).map(([key, [label]]) => <option key={key} value={key}>{label}</option>)}
           </select>
         </div>
       )}

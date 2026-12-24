@@ -30,12 +30,6 @@ export default function Hero({ hero, zaloUrl }) {
     <section
       className="hero" aria-roledescription={t('băng ảnh')} aria-label={t('Giới thiệu')}
       onPointerEnter={(e) => e.pointerType === 'mouse' && setHeld(true)}
-      onPointerMove={(e) => {
-        if (e.pointerType !== 'mouse') return;
-        const box = e.currentTarget.getBoundingClientRect();
-        e.currentTarget.style.setProperty('--mx', (e.clientX - box.left) / box.width - 0.5);
-        e.currentTarget.style.setProperty('--my', (e.clientY - box.top) / box.height - 0.5);
-      }}
       onPointerLeave={() => setHeld(false)}
       onFocus={(e) => e.target.matches(':focus-visible') && setHeld(true)}
       onBlur={() => setHeld(false)}
@@ -66,8 +60,8 @@ export default function Hero({ hero, zaloUrl }) {
             })}
           </div>
           <div className="actions">
-            <a className="btn btn-white" href={zaloUrl} target="_blank" rel="noreferrer">{hero.primaryButton}</a>
-            <a className="btn btn-ghost" href="#services">{hero.secondaryButton}</a>
+            <a className="btn" href={zaloUrl} target="_blank" rel="noreferrer">{hero.primaryButton}</a>
+            <a className="btn btn-outline" href="#services">{hero.secondaryButton}</a>
           </div>
           {many && (
             <div className="hero-nav">
@@ -77,8 +71,7 @@ export default function Hero({ hero, zaloUrl }) {
               <div className="hero-dots">
                 {slides.map((s, i) => (
                   <button type="button" key={i} aria-label={`${t('Ảnh')} ${i + 1}: ${s.title}`} aria-current={i === now} onClick={() => go(i)}>
-                    {s.image && <img src={s.image} alt="" style={{ objectPosition: s.focus || 'center' }} />}
-                    <i key={`${i === now}-${playing && !held}`} className={i === now && playing && !held ? 'is-running' : ''} style={{ animationDuration: `${SLIDE_MS}ms` }} />
+                    {i + 1}
                   </button>
                 ))}
               </div>

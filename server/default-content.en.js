@@ -9,10 +9,10 @@ export const english = {
   },
   hero: {
     slides: [
-      { title: 'Locked out of your account?', highlight: 'Leave it to us.', description: 'We help recover Facebook and TikTok accounts that were locked or taken over. One person follows your case from start to finish.' },
-      { title: 'TikTok ads', highlight: 'that stop the scroll.', description: 'Ideas, scripts, filming, editing and distribution. The first three seconds get the most care.' },
-      { title: 'Facebook ads', highlight: 'that bring customers, not just likes.', description: 'Optimised for messages, orders and leads. You know what every new customer costs.' },
-      { title: 'Read the numbers', highlight: 'and know what to do next.', description: 'Full tracking before any money is spent, and a clear report every week.' },
+      { title: 'Account locked?', highlight: 'Send it to us for a look.', description: 'We help recover Facebook and TikTok accounts that were locked or taken over. One person follows your case from start to finish.' },
+      { title: 'Video production and', highlight: 'TikTok advertising', description: 'We write the script, film at your shop, edit the video and run the ads.' },
+      { title: 'Facebook advertising', highlight: 'for shops and services', description: 'Run for messages, orders or phone numbers. Every week you know what was spent and how many customers came.' },
+      { title: 'Someone looks after', highlight: 'your ad account every day', description: 'You message the person running your ads directly, not a call centre.' },
     ],
     primaryButton: 'Message us on Zalo',
     secondaryButton: 'See services',
@@ -21,18 +21,18 @@ export const english = {
     { title: 'Facebook recovery', text: 'Checkpoints, disabled or hacked' },
     { title: 'TikTok recovery', text: 'Get your access back' },
     { title: 'Advertising', text: 'Facebook, TikTok, Google' },
-    { title: 'Website SEO', text: 'Rankings that last' },
+    { title: 'Website SEO', text: 'So customers can find you' },
   ] },
   compare: {
-    title: 'From locked to back in business',
-    description: 'Drag the handle to see the difference.',
+    title: 'A locked page, and after it reopens',
+    description: 'Drag the handle to compare. This is an illustration.',
     beforeTitle: 'Your account is locked',
     beforeText: 'You can’t post, reply to messages or run ads.',
     afterTitle: 'Your page is live again',
     afterText: 'Customers message you, orders come in and ads keep running.',
   },
   services: {
-    title: 'What do you need sorted out?',
+    title: 'Services',
     description: 'Pick a service for details, or type the problem you are facing.',
     items: [
       { title: 'Account recovery', text: 'Recover Facebook and TikTok accounts that were disabled, stuck at a checkpoint or taken over.', details: 'We check the account, find out why it was locked, then help you prepare documents and appeal through the platform’s own process.', includes: 'An honest assessment before we take the case\nDocuments and appeal text\nSecurity guidance so it doesn’t happen again' },
@@ -48,9 +48,8 @@ export const english = {
     ],
   },
   recovery: {
-    title: 'How an account gets unlocked',
-    description: 'This is what happens after you message us.',
-    caseTitle: 'Page recovery request',
+    title: 'How does account recovery work?',
+    description: 'What we do once we have your message.',
     items: [
       { title: 'Share the details', text: 'You send the account link and a screenshot of the error. We don’t need your password at this step.' },
       { title: 'Find the reason', text: 'A policy violation, an unusual login, a report or a takeover: each one is handled differently. We tell you the chances before taking the case.' },
@@ -59,8 +58,8 @@ export const english = {
     ],
   },
   ads: {
-    title: 'Every channel needs its own approach',
-    description: 'Same product, but people on Facebook, TikTok and Google are in three different frames of mind.',
+    title: 'Where should you advertise?',
+    description: 'It depends on what you sell. These are the three channels we run.',
     items: [
       { title: 'Facebook Ads', text: 'Reach the right people by interests, behaviour and past interactions with you.', points: 'Message ads to Messenger and Zalo\nWebsite conversion ads\nRetargeting for people who viewed a product\nSeveral creatives tested at once', goodFor: 'shops, local services, products that need advice.' },
       { title: 'TikTok Ads', text: 'Short, natural videos that look like what people already watch every day.', points: 'Three-second hooks that keep viewers watching\nFilming at your own shop\nBoosting videos that already perform well\nAds for TikTok Shop', goodFor: 'fashion, cosmetics, food, anything easy to demonstrate.' },
@@ -68,8 +67,8 @@ export const english = {
     ],
   },
   about: {
-    title: 'Advertising run on data, not gut feeling',
-    description: 'Every bit of budget has a reason. We measure each campaign, keep what works and cut the rest.',
+    title: 'How we work',
+    description: 'We agree on a budget and a goal before anything runs. Ads that bring no customers are stopped, and the money goes to the ones that do.',
     points: [
       { text: 'A plan made for your industry and budget' },
       { text: 'Targets agreed in numbers before we start' },
@@ -77,8 +76,8 @@ export const english = {
     ],
   },
   process: {
-    title: 'From first message to results',
-    description: 'You always know which step your work is at.',
+    title: 'Working with us, step by step',
+    description: 'These times are estimates and can be shorter or longer depending on the job.',
     items: [
       { time: 'Day 1', title: 'Listen', text: 'We talk through your problem, goals and budget.' },
       { time: 'Days 2 to 3', title: 'Plan', text: 'We assess what is possible, quote a price and agree on targets.' },
@@ -93,7 +92,7 @@ export const english = {
     { value: 'Free', label: 'first check and advice' },
   ] },
   team: {
-    title: 'Real people who take responsibility',
+    title: 'Our team',
     description: 'You work directly with the person handling your case, with no middleman.',
     items: [
       { name: 'Full name', role: 'Founder', text: 'A short introduction to the founder’s experience and role.' },
@@ -125,12 +124,12 @@ export const english = {
     ],
   },
   cta: {
-    title: 'Tell us today, know your next step today.',
-    text: 'The first check is free. If we can’t help, we will say so.',
+    title: 'Not sure where to start?',
+    text: 'Send us your account issue or what you sell. We will take a look and get back to you. The first check is free.',
     button: 'Request a free check',
   },
   contact: {
-    title: 'Tell us about your problem',
+    title: 'Contact',
     description: 'Leave your phone number and we will call back during working hours. If it is urgent, Zalo is faster.',
   },
 };
