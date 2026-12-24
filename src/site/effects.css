@@ -1,6 +1,14 @@
 /* Trạng thái ẩn chỉ áp dụng khi html có class fx, nên trang vẫn đọc được nếu hiệu ứng không chạy. */
 .fx [data-fx] { transition: opacity .6s ease-out, transform .6s ease-out; transition-delay: calc(var(--i, 0) * 70ms); }
 .fx [data-fx]:not([data-in]) { opacity: 0; transform: translateY(26px); }
+.fx [data-fx=side]:not([data-in]) { transform: translateX(-40px); }
+
+/* Từng bước làm việc: đường kẻ chạy ra trước, chữ hiện theo sau */
+.fx [data-fx=line], .fx [data-fx=line]:not([data-in]) { opacity: 1; transform: none; }
+.fx [data-fx=line]::after { transform-origin: left; transition: transform .8s cubic-bezier(.65, 0, .2, 1); }
+.fx [data-fx=line]:not([data-in])::after { transform: scaleX(0); }
+.fx [data-fx=line] > * { transition: opacity .6s .15s, transform .6s ease-out .15s, color .3s; }
+.fx [data-fx=line]:not([data-in]) > * { opacity: 0; transform: translateY(20px); }
 
 /* Ảnh mở dần từ một phía. Cắt ở thẻ con vì clip-path trên chính khung làm IntersectionObserver không thấy nó. */
 .fx [data-fx=photo], .fx [data-fx=photo]:not([data-in]) { opacity: 1; transform: none; background: none; }

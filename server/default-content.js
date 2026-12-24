@@ -108,10 +108,10 @@ const vietnamese = {
     title: 'Các bước làm việc',
     description: 'Thời gian dưới đây là dự kiến, có thể nhanh hoặc chậm hơn tùy việc.',
     items: [
-      { time: 'Ngày 1', title: 'Lắng nghe', text: 'Trao đổi về vấn đề, mục tiêu và ngân sách của bạn.' },
-      { time: 'Ngày 2 đến 3', title: 'Lên phương án', text: 'Đánh giá khả năng xử lý, báo giá và thống nhất mục tiêu.' },
-      { time: 'Ngày 4 đến 7', title: 'Thực hiện', text: 'Gửi hồ sơ, sản xuất nội dung và thiết lập chiến dịch.' },
-      { time: 'Từ tuần 2', title: 'Theo dõi và tối ưu', text: 'Báo cáo đều đặn và điều chỉnh để kết quả tốt hơn.' },
+      { image: photo('1713947506827-c646da3ad1db'), time: 'Ngày 1', title: 'Lắng nghe', text: 'Trao đổi về vấn đề, mục tiêu và ngân sách của bạn.' },
+      { image: photo('1640622842223-e1e39f4bf627'), time: 'Ngày 2 đến 3', title: 'Lên phương án', text: 'Đánh giá khả năng xử lý, báo giá và thống nhất mục tiêu.' },
+      { image: `${photo('1773825821439-56879a5dbb5b')}&ar=5:4&crop=right`, time: 'Ngày 4 đến 7', title: 'Thực hiện', text: 'Gửi hồ sơ, sản xuất nội dung và thiết lập chiến dịch.' },
+      { image: photo('1759215524600-7971d6a4dac0'), time: 'Từ tuần 2', title: 'Theo dõi và tối ưu', text: 'Báo cáo đều đặn và điều chỉnh để kết quả tốt hơn.' },
     ],
   },
   stats: {

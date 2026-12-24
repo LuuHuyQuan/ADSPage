@@ -12,7 +12,7 @@ export function Highlights({ data }) {
     <div className="wrap">
       <ul className="highlights">
         {data.items.map((h, i) => (
-          <li key={i}><strong>{h.title}</strong><span>{h.text}</span></li>
+          <li key={i} data-fx="" style={{ '--i': i }}><strong>{h.title}</strong><span>{h.text}</span></li>
         ))}
       </ul>
     </div>
@@ -28,24 +28,8 @@ export function About({ data }) {
         <div data-fx="">
           <h2>{data.title}</h2>
           <p>{data.description}</p>
-          <ul className="points">{data.points.map((p, i) => <li key={i}>{p.text}</li>)}</ul>
+          <ul className="points">{data.points.map((p, i) => <li key={i} data-fx="" style={{ '--i': i + 1 }}>{p.text}</li>)}</ul>
         </div>
-      </div>
-    </section>
-  );
-}
-
-export function Process({ data }) {
-  if (!data.visible) return null;
-  return (
-    <section id="process" className="section">
-      <div className="wrap">
-        <div className="head"><h2 data-fx="">{data.title}</h2><p>{data.description}</p></div>
-        <ol className="steps">
-          {data.items.map((s, i) => (
-            <li key={i} data-fx="" style={{ '--i': i }}><span className="step-time">{s.time}</span><h3>{s.title}</h3><p>{s.text}</p></li>
-          ))}
-        </ol>
       </div>
     </section>
   );
@@ -130,7 +114,7 @@ export function Policy({ data }) {
               </button>
             ))}
           </div>
-          <div id="policy-panel" role="tabpanel" aria-labelledby={`tab-${active}`}>
+          <div key={active} id="policy-panel" role="tabpanel" aria-labelledby={`tab-${active}`}>
             <h3>{data.items[active].title}</h3>
             <p className="prose">{data.items[active].text}</p>
           </div>
@@ -152,7 +136,7 @@ export function Faq({ data, zaloUrl }) {
         </div>
         <div>
           {data.items.map((f, i) => (
-            <details key={i} name="faq" open={i === 0}>
+            <details key={i} data-fx="" name="faq" open={i === 0}>
               <summary>{f.question}<Plus size={22} aria-hidden="true" /></summary>
               <p className="prose">{f.answer}</p>
             </details>
@@ -170,7 +154,7 @@ export function Footer({ content }) {
     <footer className="footer dark">
       <div className="wrap">
         <div className="footer-top">
-          <div>
+          <div data-fx="">
             <Brand settings={settings} />
             <p>{settings.seoDescription}</p>
             <Socials settings={settings} />

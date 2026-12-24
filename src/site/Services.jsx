@@ -34,7 +34,7 @@ export default function Services({ data, zaloUrl }) {
       {s.image && <span className="service-photo"><img src={s.image} srcSet={srcSet(s.image)} sizes={SIZES.card} alt="" loading="lazy" /></span>}
       <span className="service-title">{s.title}</span>
       <span className="service-text">{s.text}</span>
-      {!s.image && <span className="service-more"><ArrowRight size={20} aria-hidden="true" /></span>}
+      {!s.image && <span className="service-more"><ArrowRight size={22} aria-hidden="true" /></span>}
     </button>
   );
 

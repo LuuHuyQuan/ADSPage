@@ -17,6 +17,19 @@ export default function Header({ content, zaloUrl }) {
   const { t } = useLanguage();
   const { settings } = content;
   const [open, setOpen] = useState(false);
+  const [away, setAway] = useState(false); // cuộn xuống thì ẩn để nhường chỗ, cuộn lên thì hiện lại
+
+  useEffect(() => {
+    let last = window.scrollY;
+    const onScroll = () => {
+      const y = window.scrollY;
+      if (Math.abs(y - last) < 8) return;
+      setAway(y > last && y > 500);
+      last = y;
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   useEffect(() => {
     const onKey = (e) => e.key === 'Escape' && setOpen(false);
@@ -25,7 +38,7 @@ export default function Header({ content, zaloUrl }) {
   }, []);
 
   return (
-    <header className="header">
+    <header className={away && !open ? 'header is-away' : 'header'}>
       <div className="topbar dark">
         <div className="wrap">
           <a href={`tel:${settings.phone.replace(/[^\d+]/g, '')}`}>Hotline: {settings.phone}</a>
