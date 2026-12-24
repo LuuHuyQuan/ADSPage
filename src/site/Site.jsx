@@ -68,7 +68,7 @@ export default function Site({ content: given, lang: givenLang }) {
       <SkipLink />
       <Header content={content} zaloUrl={zaloUrl} />
       <main id="main">
-        <Hero hero={content.hero} zaloUrl={zaloUrl} />
+        <Hero hero={content.hero} zaloUrl={zaloUrl} hasServices={content.services.visible && content.services.items.length > 0} />
         <Highlights data={content.highlights} />
         <Services data={content.services} zaloUrl={zaloUrl} />
         <Compare data={content.compare} />

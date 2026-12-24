@@ -4,7 +4,8 @@ import { LanguageSwitch, useLanguage } from './i18n.jsx';
 
 export function Brand({ settings }) {
   if (settings.logo) return <img className="brand-logo" src={settings.logo} alt={settings.brand} />;
-  return <span className="brand"><span className="brand-mark" aria-hidden="true">{settings.brand.trim()[0]}</span>{settings.brand}</span>;
+  const letters = [...settings.brand.trim()]; // tách theo ký tự để biểu tượng cảm xúc không bị cắt đôi
+  return <span className={letters.length > 14 ? 'brand is-long' : 'brand'}><span className="brand-mark" aria-hidden="true">{letters[0]}</span>{settings.brand}</span>;
 }
 
 export function navLinks(content) {

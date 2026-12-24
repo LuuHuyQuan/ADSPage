@@ -1,10 +1,12 @@
-import { useId, useRef, useState } from 'react';
+import { use, useEffect, useId, useRef, useState } from 'react';
 import { ArrowDown, ArrowUp, ImagePlus, Plus, Trash2 } from 'lucide-react';
 import { api } from '../api.js';
 import { isTranslatable } from '../../shared/languages.js';
+import { UploadingContext } from './uploading.js';
 
 function ImageField({ value, onChange, labelId, onExpired }) {
   const input = useRef(null);
+  const track = use(UploadingContext);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [over, setOver] = useState(false);
@@ -12,6 +14,7 @@ function ImageField({ value, onChange, labelId, onExpired }) {
   async function upload(file) {
     if (!file) return;
     setBusy(true);
+    track(1);
     setError('');
     try {
       const body = new FormData();
@@ -22,6 +25,7 @@ function ImageField({ value, onChange, labelId, onExpired }) {
       if (err.status === 401) onExpired();
     }
     setBusy(false);
+    track(-1);
   }
 
   return (
@@ -52,6 +56,8 @@ function ListField({ field, value, onChange, onExpired, lang }) {
   const nextKey = useRef(value.length);
   const [keys, setKeys] = useState(() => value.map((_, i) => i));
   const [open, setOpen] = useState(null);
+  const latest = useRef(keys); // ảnh tải xong trễ vẫn tìm đúng mục dù danh sách đã đổi thứ tự
+  useEffect(() => { latest.current = keys; }, [keys]);
 
   const swap = (arr, a, b) => { const copy = [...arr]; [copy[a], copy[b]] = [copy[b], copy[a]]; return copy; };
   const move = (i, by) => { setKeys(swap(keys, i, i + by)); onChange(swap(value, i, i + by)); };
@@ -91,7 +97,7 @@ function ListField({ field, value, onChange, onExpired, lang }) {
             </div>
             {isOpen && (
               <div className="ad-item-body">
-                <Fields fields={field.fields} lang={lang} value={item} onExpired={onExpired} onChange={(update) => onChange((current) => current.map((it, j) => (j === i ? update(it) : it)))} />
+                <Fields fields={field.fields} lang={lang} value={item} onExpired={onExpired} onChange={(update) => onChange((current) => { const at = latest.current.indexOf(keys[i]); return current.map((it, j) => (j === at ? update(it) : it)); })} />
               </div>
             )}
           </div>

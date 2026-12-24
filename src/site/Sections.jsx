@@ -89,10 +89,16 @@ export function Testimonials({ data }) {
   );
 }
 
+// Câu phía trên thu lại có thể kéo câu vừa bấm lên dưới thanh menu.
+const keepInView = (e) => {
+  const row = e.currentTarget;
+  setTimeout(() => { if (row.parentElement.open && row.getBoundingClientRect().top < 84) row.scrollIntoView(); }, 400);
+};
+
 function Rows({ name, items, firstOpen = false }) {
   return items.map(([title, text], i) => (
     <details key={i} data-fx="" style={{ '--i': i % 6 }} name={name} open={firstOpen && i === 0}>
-      <summary>{title}<Plus size={20} aria-hidden="true" /></summary>
+      <summary onClick={keepInView}>{title}<Plus size={20} aria-hidden="true" /></summary>
       <p className="prose">{text}</p>
     </details>
   ));
@@ -151,7 +157,7 @@ export function Footer({ content }) {
           </address>
         </div>
         <div className="footer-end">
-          <p>© {new Date().getFullYear()} {settings.brand}</p>
+          <p suppressHydrationWarning>© {new Date().getFullYear()} {settings.brand}</p>
           {settings.disclaimer && <p>{settings.disclaimer}</p>}
         </div>
       </div>

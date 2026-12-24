@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { api } from '../api.js';
 import { SIZES, srcSet } from './images.js';
 import { useLanguage } from './i18n.jsx';
@@ -7,6 +7,9 @@ import Socials from './Socials.jsx';
 export default function Contact({ data, settings, services, zaloUrl }) {
   const { t, lang } = useLanguage();
   const [state, setState] = useState({ status: 'idle', error: '' });
+  // Bấm gửi trước khi mã tải xong sẽ mất yêu cầu, nên nút chỉ dùng được khi trang đã sẵn sàng.
+  const [ready, setReady] = useState(false);
+  useEffect(() => setReady(true), []);
 
   async function submit(e) {
     e.preventDefault();
@@ -55,7 +58,8 @@ export default function Contact({ data, settings, services, zaloUrl }) {
             <label className="full">{t('Bạn đang gặp vấn đề gì?')}<textarea name="text" rows={3} maxLength={3000} /></label>
             <input className="trap" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" />
             {state.error && <p className="form-error full" role="alert">{state.error}</p>}
-            <button className="btn full" disabled={state.status === 'sending'}>{t(state.status === 'sending' ? 'Đang gửi…' : 'Gửi yêu cầu')}</button>
+            <noscript className="form-note full">{t('Trình duyệt đang tắt JavaScript nên chưa gửi được. Hãy gọi hoặc nhắn Zalo cho chúng tôi.')}</noscript>
+            <button className="btn full" disabled={!ready || state.status === 'sending'}>{t(state.status === 'sending' ? 'Đang gửi…' : 'Gửi yêu cầu')}</button>
             <p className="form-note full">{t('Đừng gửi mật khẩu hoặc mã OTP qua biểu mẫu này.')}</p>
           </form>
         )}

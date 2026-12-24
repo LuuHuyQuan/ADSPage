@@ -16,6 +16,7 @@ const EN = {
   'Chi tiết': 'Details', 'Điện thoại': 'Phone', 'Địa chỉ': 'Address', 'Giờ làm việc': 'Hours',
   'Kéo để so sánh trước và sau': 'Drag to compare before and after', 'Trước': 'Before', 'Sau': 'After', 'Cửa hàng của bạn': 'Your shop', 'Đang hoạt động': 'Active',
   'Tạm khóa': 'Locked', 'Shop còn mẫu này không ạ?': 'Is this still in stock?', 'Mình đặt 2 cái nhé': 'I’ll take two, please',
+  'Trình duyệt đang tắt JavaScript nên chưa gửi được. Hãy gọi hoặc nhắn Zalo cho chúng tôi.': 'JavaScript is off in your browser, so this form can’t be sent. Please call or message us on Zalo.',
   'Không kết nối được máy chủ. Hãy kiểm tra mạng rồi thử lại.': 'Can’t reach the server. Check your connection and try again.',
 };
 

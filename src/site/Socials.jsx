@@ -11,14 +11,21 @@ const CHANNELS = [
   ['youtube', 'YouTube', svg(<><rect {...stroke} x="2" y="5" width="20" height="14" rx="4" /><path fill="currentColor" d="m10 9 5 3-5 3z" /></>)],
 ];
 
+/** Thiếu https:// thì thêm vào. Chữ không giống đường dẫn (ví dụ "@tenkenh") thì bỏ qua. */
+function linkOf(value) {
+  const link = value.trim();
+  if (/^https?:\/\//i.test(link)) return link;
+  return /^[\w-]+(\.[\w-]+)+\//.test(link) ? `https://${link}` : '';
+}
+
 /** Kênh nào để trống trong trang quản trị thì không hiện. */
 export default function Socials({ settings }) {
-  const shown = CHANNELS.filter(([key]) => /^https?:\/\//i.test(settings[key].trim()));
+  const shown = CHANNELS.filter(([key]) => linkOf(settings[key]));
   if (!shown.length) return null;
   return (
     <ul className="socials">
       {shown.map(([key, name, icon]) => (
-        <li key={key}><a href={settings[key].trim()} target="_blank" rel="noreferrer">{icon}{name}</a></li>
+        <li key={key}><a href={linkOf(settings[key])} target="_blank" rel="noreferrer">{icon}{name}</a></li>
       ))}
     </ul>
   );

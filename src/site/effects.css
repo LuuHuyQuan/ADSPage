@@ -1,3 +1,5 @@
+/* Chỉ dùng trên màn hình: khi in, phần chưa cuộn tới vẫn phải hiện. */
+@media screen {
 /* Trạng thái ẩn chỉ áp dụng khi html có class fx, nên trang vẫn đọc được nếu hiệu ứng không chạy. */
 .fx [data-fx] { transition: opacity .6s ease-out, transform .6s ease-out; transition-delay: calc(var(--i, 0) * 70ms); }
 .fx [data-fx]:not([data-in]) { opacity: 0; transform: translateY(26px); }
@@ -50,3 +52,6 @@
 @media (min-width: 1001px) {
   .fx .is-row .panel { transition: flex-grow .7s cubic-bezier(.65, 0, .2, 1), opacity .6s ease-out calc(var(--i) * 90ms), transform .6s ease-out calc(var(--i) * 90ms); }
 }
+}
+
+@media print { .skip, .mobile-bar, .panel:not(.is-open) .panel-body { display: none; } }

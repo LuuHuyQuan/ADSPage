@@ -170,3 +170,75 @@ test('hộp thư đầy thì giữ lại yêu cầu chưa xử lý', async (t) =
   assert.equal(kept.length, 5000);
   assert.ok(kept.some((m) => m.id === '4999') && !kept.some((m) => m.id === '100'));
 });
+
+async function signedIn(t) {
+  const made = await start(t);
+  await made.call('POST', '/api/setup', { code: made.setupCode, password: 'test-only-pass' });
+  const read = async () => (await made.call('GET', '/api/content')).body;
+  return { ...made, read, save: (body) => made.call('PUT', '/api/admin/content', body) };
+}
+
+test('chữ quá dài hoặc danh sách quá nhiều mục thì báo lỗi, không cắt bớt', async (t) => {
+  const { read, save } = await signedIn(t);
+  const long = await read();
+  long.policy.items[0].text = 'a'.repeat(15000);
+  assert.equal((await save(long)).status, 200);
+  assert.equal((await read()).policy.items[0].text.length, 15000);
+  long.policy.items[0].text = 'a'.repeat(20001);
+  assert.equal((await save(long)).status, 400);
+  const many = await read();
+  many.faq.items = Array.from({ length: 61 }, () => many.faq.items[0]);
+  assert.equal((await save(many)).status, 400);
+});
+
+test('tab cũ không ghi đè thay đổi mới, nhưng gửi lại cùng nội dung thì vẫn được', async (t) => {
+  const { read, save } = await signedIn(t);
+  const [first, old] = [await read(), await read()];
+  const base = structuredClone(old);
+  first.settings.phone = '0912 345 678';
+  assert.equal((await save({ ...first, base })).status, 200);
+  assert.equal((await save({ ...first, base })).status, 200);
+  old.faq.title = 'Hỏi nhanh';
+  assert.equal((await save({ ...old, base })).status, 409);
+  assert.equal((await read()).settings.phone, '0912 345 678');
+  assert.equal((await save(old)).status, 200);
+});
+
+test('đổi chữ tiếng Việt thì bỏ bản tiếng Anh mẫu không còn đúng', async (t) => {
+  const { read, save } = await signedIn(t);
+  const base = await read();
+  const next = structuredClone(base);
+  next.settings.address = '12 Lê Lợi';
+  next.services.items.reverse();
+  const { body } = await save({ ...next, base });
+  assert.equal(body.untranslated, 1);
+  assert.equal(body.content.settings.address_en, '');
+  assert.deepEqual(body.content.services, next.services);
+  body.content.settings.address_en = base.settings.address_en; // chủ trang tự gõ lại thì giữ
+  assert.equal((await save({ ...body.content, base: await read() })).body.untranslated, 0);
+  assert.equal(conform({ a: 'Mẫu', a_en: 'Sample' }, { a: 'Riêng' }).a_en, '');
+  assert.equal(conform({ a: 'Mẫu', a_en: 'Sample' }, {}).a_en, 'Sample');
+});
+
+test('giới hạn đăng nhập tính theo địa chỉ, bỏ qua số cổng mà IIS gửi kèm', async (t) => {
+  const { base, setupCode, call } = await start(t);
+  await call('POST', '/api/setup', { code: setupCode, password: 'test-only-pass' });
+  const login = (ip) => fetch(`${base}/api/login`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Forwarded-For': ip }, body: '{"password":"sai"}' }).then((r) => r.status);
+  for (let i = 0; i < 8; i++) assert.equal(await login(`203.0.113.7:${4000 + i}`), 401);
+  assert.equal(await login('203.0.113.7:5000'), 429);
+  assert.equal(await login('203.0.113.8:5000'), 401);
+});
+
+test('không ghi được yêu cầu thì báo khách bằng đúng ngôn ngữ và không tính vào giới hạn', async (t) => {
+  const { call, dataDir } = await start(t);
+  t.mock.method(console, 'error', () => {});
+  const box = path.join(dataDir, 'messages.json');
+  fs.writeFileSync(box, 'hỏng');
+  for (let i = 0; i < 6; i++) {
+    const res = await call('POST', '/api/contact', { name: 'An', phone: '0900000000', lang: 'en' });
+    assert.equal(res.status, 500);
+    assert.match(res.body.error, /could not send/);
+  }
+  fs.rmSync(box);
+  assert.equal((await call('POST', '/api/contact', { name: 'An', phone: '0900000000' })).status, 200);
+});

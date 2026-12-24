@@ -24,6 +24,18 @@ Cần Node.js 22 trở lên và HTTPS (đặt sau Nginx, Caddy hoặc IIS). Bi�
 - `SITE_URL`: địa chỉ thật của trang, ví dụ `https://tenmien.vn`, nên đặt khi chạy thật
 - `DATA_DIR`: nơi lưu dữ liệu, mặc định là thư mục `data`
 
+Máy chủ đứng trước phải gửi kèm địa chỉ của khách, nếu không mọi khách bị tính chung một giới hạn số lần gửi. Với Nginx:
+
+    location / {
+        proxy_pass http://127.0.0.1:5180;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        client_max_body_size 10m;
+    }
+
+Caddy tự gửi các thông tin này. Với IIS, cần bật gửi `X-Forwarded-For` và `X-Forwarded-Proto`.
+
 ## Hai ngôn ngữ
 
 Tiếng Việt ở `/`, tiếng Anh ở `/en`. Trong trang quản trị, chọn **English** phía trên biểu mẫu để sửa bản dịch. Ô nào để trống thì trang tiếng Anh dùng chữ tiếng Việt.

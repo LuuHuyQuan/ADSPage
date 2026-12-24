@@ -1,11 +1,20 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { ExternalLink, Inbox, KeyRound, LogOut, Trash2 } from 'lucide-react';
 import { api } from '../api.js';
 import Fields from './Fields.jsx';
 import { SECTIONS } from './schema.js';
+import { UploadingContext } from './uploading.js';
 import './admin.css';
 
 const setupCode = new URLSearchParams(window.location.search).get('setup');
+
+/** Lấy bản máy chủ vừa lưu, nhưng giữ những gì chủ trang gõ thêm trong lúc chờ. */
+function merge(now, sent, stored) {
+  if (now === sent) return stored;
+  if (!now || !sent || !stored || typeof now !== 'object') return now;
+  if (Array.isArray(now)) return now.length === sent.length && now.length === stored.length ? now.map((v, i) => merge(v, sent[i], stored[i])) : now;
+  return Object.fromEntries(Object.keys(now).map((k) => [k, merge(now[k], sent[k], stored[k])]));
+}
 
 function PasswordForm({ needsSetup, onDone, expired }) {
   const [error, setError] = useState('');
@@ -52,6 +61,7 @@ function Messages({ messages, setMessages, fail }) {
   const markRead = (m) => act(api('PATCH', `/admin/messages/${m.id}`, { read: !m.read }), (all) => all.map((x) => (x.id === m.id ? { ...x, read: !m.read } : x)));
   const remove = (m) => window.confirm(`Xóa vĩnh viễn yêu cầu của ${m.name}?`) && act(api('DELETE', `/admin/messages/${m.id}`), (all) => all.filter((x) => x.id !== m.id));
 
+  if (!messages) return <p className="ad-empty">Đang tải…</p>;
   if (!messages.length) return <p className="ad-empty">Chưa có yêu cầu nào. Khi khách gửi biểu mẫu liên hệ, thông tin sẽ hiện ở đây.</p>;
   return messages.map((m) => (
     <article key={m.id} className={m.read ? 'ad-message' : 'ad-message is-new'}>
@@ -98,12 +108,16 @@ export default function Admin() {
   const [session, setSession] = useState(null);
   const [draft, setDraft] = useState(null);
   const [saved, setSaved] = useState(null);
-  const [messages, setMessages] = useState([]);
+  const [messages, setMessages] = useState(null);
   const [tab, setTab] = useState('settings');
   const [lang, setLang] = useState('vi');
   const [saving, setSaving] = useState(false);
   const [note, setNote] = useState(null);
   const [revision, setRevision] = useState(0); // tăng lên để dựng lại biểu mẫu khi bỏ thay đổi
+
+  const [uploads, setUploads] = useState(0);
+  const trackUpload = useCallback((by) => setUploads((n) => n + by), []);
+  const handled = useRef(0); // đếm số lần đánh dấu hoặc xóa yêu cầu
 
   const dirty = draft !== saved;
   const expire = useCallback(() => setSession({ authed: false, needsSetup: false }), []);
@@ -111,11 +125,22 @@ export default function Admin() {
 
   useEffect(() => { document.title = 'Quản trị trang web'; api('GET', '/session').then(setSession, fail); }, [fail]);
   useEffect(() => {
+    // Có draft nghĩa là vừa đăng nhập lại: giữ bản đang sửa.
+    if (session?.authed && !draft) api('GET', '/content').then((c) => { setDraft(c); setSaved(c); }, fail);
+  }, [session?.authed, draft, fail]);
+  // Yêu cầu mới của khách tự hiện, không cần tải lại trang. Mất mạng thoáng qua thì không báo lỗi khi đang sửa phần khác.
+  useEffect(() => {
     if (!session?.authed) return;
-    api('GET', '/admin/messages').then(setMessages, fail);
-    // Giữ bản đang sửa nếu người dùng vừa đăng nhập lại.
-    if (!draft) api('GET', '/content').then((c) => { setDraft(c); setSaved(c); }, fail);
-  }, [session?.authed]);
+    const load = () => {
+      const before = handled.current;
+      // Danh sách lấy từ trước khi đánh dấu hoặc xóa thì đã cũ, bỏ qua.
+      return api('GET', '/admin/messages').then((all) => before === handled.current && setMessages(all), (err) => (err.status === 401 || tab === 'messages') && fail(err));
+    };
+    load();
+    const timer = setInterval(() => !document.hidden && load(), 60000);
+    window.addEventListener('focus', load);
+    return () => { clearInterval(timer); window.removeEventListener('focus', load); };
+  }, [session?.authed, tab, fail]);
   useEffect(() => {
     if (!dirty) return;
     const warn = (e) => e.preventDefault();
@@ -127,9 +152,14 @@ export default function Admin() {
     setSaving(true);
     setNote(null);
     try {
-      await api('PUT', '/admin/content', draft);
-      setSaved(draft);
-      setNote({ ok: true, text: 'Đã lưu. Trang web đã được cập nhật.' });
+      const send = (base) => api('PUT', '/admin/content', { ...draft, base });
+      const { content, untranslated } = await send(saved).catch((err) => {
+        if (err.status !== 409 || !window.confirm('Nội dung đã được sửa ở tab hoặc máy khác sau khi bạn mở trang này. Vẫn lưu đè bằng bản ở đây?')) throw err;
+        return send();
+      });
+      setSaved(content);
+      setDraft((d) => merge(d, draft, content));
+      setNote({ ok: true, text: untranslated ? `Đã lưu. ${untranslated} ô tiếng Anh vẫn là câu mẫu cũ nên đã được bỏ trống, hãy dịch lại ở tab English.` : 'Đã lưu. Trang web đã được cập nhật.' });
     } catch (err) { fail(err); }
     setSaving(false);
   }
@@ -149,8 +179,8 @@ export default function Admin() {
   if (!draft) return <p className="ad-empty">{note ? note.text : 'Đang tải nội dung…'}</p>;
 
   const section = SECTIONS.find((s) => s.id === tab);
-  const unread = messages.filter((m) => !m.read).length;
-  const tabButton = (id, children) => <button key={id} type="button" aria-current={tab === id ? 'page' : undefined} onClick={() => { setTab(id); window.scrollTo(0, 0); }}>{children}</button>;
+  const unread = (messages || []).filter((m) => !m.read).length;
+  const tabButton = (id, children) => <button key={id} type="button" disabled={uploads > 0} aria-current={tab === id ? 'page' : undefined} onClick={() => { setTab(id); window.scrollTo(0, 0); }}>{children}</button>;
 
   return (
     <div className="ad">
@@ -172,16 +202,18 @@ export default function Admin() {
         </div>
         {section && (
           <div className="ad-lang" role="group" aria-label="Ngôn ngữ đang sửa">
-            {[['vi', 'Tiếng Việt'], ['en', 'English']].map(([code, name]) => <button key={code} type="button" aria-pressed={lang === code} onClick={() => setLang(code)}>{name}</button>)}
+            {[['vi', 'Tiếng Việt'], ['en', 'English']].map(([code, name]) => <button key={code} type="button" disabled={uploads > 0} aria-pressed={lang === code} onClick={() => setLang(code)}>{name}</button>)}
             {lang === 'en' && <p className="ad-hint">Ô nào để trống thì trang tiếng Anh dùng chữ tiếng Việt. Ảnh, thứ tự và việc ẩn hiện sửa ở tab Tiếng Việt.</p>}
           </div>
         )}
         {section && (
           <div className="ad-form" key={`${section.id}-${revision}-${lang}`}>
+            <UploadingContext value={trackUpload}>
             <Fields lang={lang} fields={section.fields} value={draft[section.id]} onExpired={expire} onChange={(update) => { setNote(null); setDraft((d) => ({ ...d, [section.id]: update(d[section.id]) })); }} />
+            </UploadingContext>
           </div>
         )}
-        {tab === 'messages' && <Messages messages={messages} setMessages={setMessages} fail={fail} />}
+        {tab === 'messages' && <Messages messages={messages} setMessages={(next) => { handled.current++; setMessages(next); }} fail={fail} />}
         {tab === 'password' && <ChangePassword fail={fail} />}
       </main>
       {(dirty || note) && (
@@ -189,7 +221,7 @@ export default function Admin() {
           <p role="status" className={note ? (note.ok ? 'ad-ok' : 'ad-error') : undefined}>{note ? note.text : 'Có thay đổi chưa lưu'}</p>
           {dirty ? (
             <div className="ad-row">
-              <button type="button" className="ad-btn is-plain" disabled={saving} onClick={() => window.confirm('Bỏ mọi thay đổi chưa lưu?') && (setDraft(saved), setNote(null), setRevision(revision + 1))}>Bỏ thay đổi</button>
+              <button type="button" className="ad-btn is-plain" disabled={saving || uploads > 0} onClick={() => window.confirm('Bỏ mọi thay đổi chưa lưu?') && (setDraft(saved), setNote(null), setRevision(revision + 1))}>Bỏ thay đổi</button>
               <button type="button" className="ad-btn is-main" disabled={saving} onClick={save}>{saving ? 'Đang lưu…' : 'Lưu thay đổi'}</button>
             </div>
           ) : <button type="button" className="ad-btn is-plain" onClick={() => setNote(null)}>Đóng</button>}

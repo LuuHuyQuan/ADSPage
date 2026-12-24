@@ -16,6 +16,13 @@ const pageInfo = (req) => ({ lang: /^\/en\/?$/.test(req.path) ? 'en' : 'vi', ori
 const PAGES = ['/', '/en', '/admin'];
 const hideAdmin = (req, res) => { if (/^\/admin/i.test(req.path)) res.set('X-Robots-Tag', 'noindex'); };
 
+// Gõ /Admin hoặc /EN vẫn vào đúng trang.
+app.get(PAGES, (req, res, next) => {
+  const lower = req.path.toLowerCase();
+  if (req.path === lower) return next();
+  res.redirect(301, lower + req.originalUrl.slice(req.path.length));
+});
+
 if (prod) {
   const dist = path.join(root, 'dist');
   if (![path.join(dist, 'index.html'), path.join(root, 'dist-ssr/entry-server.js')].every(fs.existsSync)) {
@@ -24,13 +31,15 @@ if (prod) {
   }
   const html = fs.readFileSync(path.join(dist, 'index.html'), 'utf8');
   app.use('/assets', express.static(path.join(dist, 'assets'), { maxAge: '1y', immutable: true, fallthrough: false }));
+  app.get('/index.html', (req, res) => res.redirect(301, '/')); // bản mẫu chưa có nội dung
   app.use(express.static(dist, { index: false }));
   const preloads = createPreloads(dist);
   const { render: draw } = await import(pathToFileURL(path.join(root, 'dist-ssr/entry-server.js')));
-  // Dựng mỗi ngôn ngữ một lần, dựng lại khi nội dung trong trang quản trị thay đổi.
+  // Dựng mỗi ngôn ngữ một lần, dựng lại khi nội dung thay đổi hoặc sang năm mới (chân trang có ghi năm).
   const drawn = {};
   const render = (content, lang) => {
-    if (drawn[lang]?.content !== content) drawn[lang] = { content, html: draw(content, lang) };
+    const year = new Date().getFullYear();
+    if (drawn[lang]?.content !== content || drawn[lang].year !== year) drawn[lang] = { content, year, html: draw(content, lang) };
     return drawn[lang].html;
   };
   app.get(PAGES, (req, res) => {

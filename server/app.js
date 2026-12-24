@@ -14,20 +14,54 @@ const SESSION_MS = 7 * 24 * 60 * 60 * 1000;
 const MAX_IMAGE_MB = 8;
 const MAX_MESSAGES = 5000;
 const COOKIE = 'fagepage_session';
+const MAX_TEXT = 20000;
+const MAX_ITEMS = 60;
 
 /** Ép dữ liệu về đúng khuôn mặc định: bỏ trường lạ, sửa kiểu sai, giới hạn độ dài. */
 export function conform(template, value) {
   if (Array.isArray(template)) {
     if (!Array.isArray(value)) return template;
     const blank = blankOf(template[0]);
-    return value.slice(0, 60).map((item) => conform(blank, item));
+    return value.slice(0, MAX_ITEMS).map((item) => conform(blank, item));
   }
   if (template && typeof template === 'object') {
     const source = value && typeof value === 'object' ? value : {};
-    return Object.fromEntries(Object.entries(template).map(([k, t]) => [k, conform(t, source[k])]));
+    return Object.fromEntries(Object.entries(template).map(([k, t]) => {
+      // Nội dung lưu từ trước khi có tiếng Anh: không ghép bản dịch mẫu vào chữ chủ trang đã đổi.
+      const vi = k.endsWith('_en') && source[k] === undefined ? k.slice(0, -3) : null;
+      return [k, vi && typeof source[vi] === 'string' && source[vi] !== template[vi] ? '' : conform(t, source[k])];
+    }));
   }
   if (typeof value !== typeof template) return template;
-  return typeof value === 'string' ? value.slice(0, 5000) : value;
+  return typeof value === 'string' ? value.slice(0, MAX_TEXT) : value;
+}
+/** Báo lỗi thay vì lẳng lặng cắt bớt chữ của chủ trang. */
+const tooBig = (v) => (typeof v === 'string' ? v.length > MAX_TEXT
+  : Boolean(v) && typeof v === 'object' && ((Array.isArray(v) && v.length > MAX_ITEMS) || Object.values(v).some(tooBig)));
+
+/** Gọi visit(đối tượng, tên trường) cho mỗi cặp chữ Việt và Anh. */
+function eachPair(value, visit) {
+  if (!value || typeof value !== 'object') return;
+  for (const [key, v] of Object.entries(value)) {
+    if (typeof v === 'string' && typeof value[`${key}_en`] === 'string') visit(value, key);
+    else eachPair(v, visit);
+  }
+}
+const shipped = new Map(); // bản dịch mẫu -> các câu tiếng Việt mà nó dịch
+eachPair(defaultContent, (o, k) => shipped.set(o[`${k}_en`], (shipped.get(o[`${k}_en`]) || new Set()).add(o[k])));
+
+/** Chữ tiếng Việt vừa đổi mà bản tiếng Anh vẫn là câu mẫu cũ thì bỏ câu mẫu đó, để trang tiếng Anh không ghi sai. */
+function dropStaleEnglish(content, previous) {
+  const known = new Set();
+  eachPair(previous, (o, k) => known.add(o[k]));
+  let dropped = 0;
+  eachPair(content, (o, k) => {
+    const meant = shipped.get(o[`${k}_en`]);
+    if (!o[`${k}_en`] || !meant || meant.has(o[k]) || known.has(o[k])) return;
+    o[`${k}_en`] = '';
+    dropped++;
+  });
+  return dropped;
 }
 function blankOf(item) {
   return Object.fromEntries(Object.entries(item).map(([k, v]) => [k, typeof v === 'boolean' ? false : '']));
@@ -35,7 +69,7 @@ function blankOf(item) {
 
 /** Một người dùng IPv6 có cả dải /64, nên gộp cả dải đó làm một. */
 const clientOf = (req) => {
-  const ip = req.ip || '';
+  const ip = (req.ip || '').replace(/^(\d+\.\d+\.\d+\.\d+):\d+$/, '$1').replace(/^\[(.+)\](:\d+)?$/, '$1'); // IIS gửi kèm số cổng
   return ip.includes(':') && !ip.includes('.') ? ip.split(':').slice(0, 4).join(':') : ip;
 };
 
@@ -68,8 +102,14 @@ export function createApp({ dataDir }) {
   // Ghi ra file tạm rồi đổi tên, để mất điện giữa chừng không làm hỏng dữ liệu.
   function writeJson(name, data) {
     const tmp = file(`${name}.tmp`);
-    fs.writeFileSync(tmp, JSON.stringify(data, null, 2), { mode: 0o600 });
-    fs.renameSync(tmp, file(name));
+    fs.writeFileSync(tmp, JSON.stringify(data, null, 2), { mode: 0o600, flush: true });
+    // Trên Windows, chương trình sao lưu đang đọc file sẽ chặn việc đổi tên trong chốc lát.
+    for (let tries = 0; ; tries++) {
+      try { return fs.renameSync(tmp, file(name)); } catch (err) {
+        if (tries >= 10 || !['EPERM', 'EACCES', 'EBUSY'].includes(err.code)) throw err;
+        Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 50);
+      }
+    }
   }
 
   let cached = null; // đọc file một lần, bỏ khi lưu nội dung mới
@@ -125,7 +165,7 @@ export function createApp({ dataDir }) {
   // Trang khác không được gửi lệnh vào API qua trình duyệt của người đang đăng nhập.
   api.use((req, res, next) => (req.method !== 'GET' && req.headers['sec-fetch-site'] === 'cross-site' ? res.status(403).json({ error: 'Yêu cầu không hợp lệ.' }) : next()));
   // Chỉ người đã đăng nhập mới được gửi dữ liệu lớn.
-  api.use('/admin', requireAuth, express.json({ limit: '2mb' }));
+  api.use('/admin', requireAuth, express.json({ limit: '4mb' }));
   api.use(express.json({ limit: '32kb' }));
   api.use((req, res, next) => { res.set('Cache-Control', 'no-store'); next(); });
 
@@ -140,13 +180,21 @@ export function createApp({ dataDir }) {
     if (!message.name) return res.status(400).json(say('Hãy nhập tên của bạn.', 'Please enter your name.'));
     if (message.phone.replace(/\D/g, '').length < 9) return res.status(400).json(say('Số điện thoại chưa đúng. Hãy kiểm tra lại.', 'That phone number doesn’t look right. Please check it.'));
     if (contacts.blocked(clientOf(req))) return res.status(429).json(say('Bạn đã gửi nhiều lần. Hãy thử lại sau 10 phút hoặc nhắn Zalo.', 'You have sent several requests. Try again in 10 minutes or message us on Zalo.'));
+    try {
+      addMessage(message);
+    } catch (err) {
+      console.error(err);
+      return res.status(500).json(say('Chưa gửi được. Hãy thử lại hoặc nhắn Zalo cho chúng tôi.', 'We could not send your request. Please try again or message us on Zalo.'));
+    }
     contacts.hit(clientOf(req));
+    res.json({ ok: true });
+  });
+  function addMessage(message) {
     const all = [{ id: crypto.randomUUID(), at: new Date().toISOString(), read: false, ...message }, ...readJson('messages.json', [])];
     // Khi đầy, bỏ yêu cầu cũ nhất đã xử lý trước, để thư rác không đẩy mất khách chưa được gọi lại.
     if (all.length > MAX_MESSAGES) all.splice(Math.max(all.findLastIndex((m) => m.read), 0) || all.length - 1, 1);
     writeJson('messages.json', all);
-    res.json({ ok: true });
-  });
+  }
 
   api.get('/session', (req, res) => res.json({ authed: isAuthed(req), needsSetup: !getAdmin() }));
 
@@ -177,11 +225,17 @@ export function createApp({ dataDir }) {
 
   api.put('/admin/content', (req, res) => {
     if (!req.body || typeof req.body !== 'object' || !req.body.settings) return res.status(400).json({ error: 'Dữ liệu không hợp lệ.' });
+    if (tooBig(req.body)) return res.status(400).json({ error: 'Chưa lưu được: có ô dài quá 20.000 ký tự hoặc danh sách quá 60 mục. Hãy rút gọn rồi lưu lại.' });
+    // base là bản mà trang quản trị đã tải về lúc bắt đầu sửa.
+    const base = req.body.base && conform(defaultContent, req.body.base);
     const content = conform(defaultContent, req.body);
+    const untranslated = dropStaleEnglish(content, base || getContent());
+    const now = JSON.stringify(getContent());
+    if (base && JSON.stringify(base) !== now && JSON.stringify(content) !== now) return res.status(409).json({ error: 'Chưa lưu. Nội dung đã được sửa ở tab hoặc máy khác. Hãy chép lại phần đang sửa rồi tải lại trang.' });
     if (fs.existsSync(file('content.json'))) fs.copyFileSync(file('content.json'), file('content.backup.json'));
     writeJson('content.json', content);
     cached = null;
-    res.json(content);
+    res.json({ content, untranslated });
   });
 
   api.post('/admin/password', async (req, res) => {

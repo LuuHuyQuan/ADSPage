@@ -4,8 +4,8 @@ import { useLanguage } from './i18n.jsx';
 import { SIZES, srcSet } from './images.js';
 import { lines } from './lines.js';
 
-// Bỏ dấu để gõ "mo khoa" vẫn tìm thấy "mở khóa".
-const plain = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/gi, 'd').toLowerCase();
+// Bỏ dấu để gõ "mo khoa" vẫn tìm thấy "mở khóa", bỏ dấu câu để "tiktok?" vẫn tìm thấy "TikTok".
+const plain = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/gi, 'd').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ');
 
 export default function Services({ data, zaloUrl }) {
   const { t } = useLanguage();
@@ -22,7 +22,7 @@ export default function Services({ data, zaloUrl }) {
     (s) => hay(s).includes(phrase),
     (s) => words.every((w) => hay(s).includes(w)),
   ].map((test) => data.items.filter(test)).find((hits) => hits.length) || [];
-  if (!data.visible) return null;
+  if (!data.visible || !data.items.length) return null;
 
   const open = (service) => { setActive(service); dialog.current.showModal(); };
   const close = () => dialog.current.close();

@@ -5,7 +5,7 @@ import { useLanguage } from './i18n.jsx';
 
 const SLIDE_MS = 6500;
 
-export default function Hero({ hero, zaloUrl }) {
+export default function Hero({ hero, zaloUrl, hasServices }) {
   const { t } = useLanguage();
   const { slides } = hero;
   const many = slides.length > 1;
@@ -13,7 +13,7 @@ export default function Hero({ hero, zaloUrl }) {
   const [playing, setPlaying] = useState(many);
   const [held, setHeld] = useState(false); // tạm dừng khi rê chuột hoặc đang dùng bàn phím trong banner
   const [warm, setWarm] = useState(false); // ảnh các banner sau chỉ tải khi trang đã tải xong
-  const touchX = useRef(null);
+  const touch = useRef(null);
 
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) setPlaying(false);
@@ -43,16 +43,18 @@ export default function Hero({ hero, zaloUrl }) {
       onPointerLeave={() => setHeld(false)}
       onFocus={(e) => e.target.matches(':focus-visible') && setHeld(true)}
       onBlur={() => setHeld(false)}
-      onTouchStart={(e) => { touchX.current = e.touches[0].clientX; }}
+      onTouchStart={(e) => { const { clientX, clientY } = e.touches[0]; touch.current = { clientX, clientY }; }}
       onTouchEnd={(e) => {
-        const dx = e.changedTouches[0].clientX - touchX.current;
-        if (many && Math.abs(dx) > 60) go(now + (dx < 0 ? 1 : -1));
+        const dx = e.changedTouches[0].clientX - touch.current.clientX;
+        const dy = e.changedTouches[0].clientY - touch.current.clientY;
+        // Ngón tay cuộn trang thường hơi chéo, chỉ đổi ảnh khi vuốt ngang rõ ràng.
+        if (many && Math.abs(dx) > 60 && Math.abs(dx) > 1.5 * Math.abs(dy)) go(now + (dx < 0 ? 1 : -1));
       }}
     >
       <div className="hero-media" aria-hidden="true">
-        {slides.map((s, i) => s.image && (
+        {slides.map((s, i) => (
           <div key={i} className={`hero-slide${i === now ? ' is-now' : ''}${i === before ? ' is-before' : ''}`}>
-            {(warm || i === now || i === before) && <img src={s.image} srcSet={srcSet(s.image)} sizes={SIZES.hero} alt="" style={{ objectPosition: s.focus || 'center' }} fetchPriority={i === 0 ? 'high' : 'low'} />}
+            {s.image && (warm || i === now || i === before) && <img src={s.image} srcSet={srcSet(s.image)} sizes={SIZES.hero} alt="" style={{ objectPosition: s.focus || 'center' }} fetchPriority={i === 0 ? 'high' : 'low'} />}
           </div>
         ))}
       </div>
@@ -71,7 +73,7 @@ export default function Hero({ hero, zaloUrl }) {
           </div>
           <div className="actions">
             <a className="btn" href={zaloUrl} target="_blank" rel="noreferrer">{hero.primaryButton}</a>
-            <a className="btn btn-outline" href="#services">{hero.secondaryButton}</a>
+            {hasServices && <a className="btn btn-outline" href="#services">{hero.secondaryButton}</a>}
           </div>
           {many && (
             <div className="hero-nav">
