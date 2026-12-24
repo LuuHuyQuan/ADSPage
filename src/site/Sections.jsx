@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Check, Plus, UserRound } from 'lucide-react';
 import { Icon } from '../icons.jsx';
+import Socials from './Socials.jsx';
 import { Brand, navLinks } from './Header.jsx';
 
 export function Highlights({ data }) {
@@ -224,6 +225,7 @@ export function Footer({ content }) {
           {navLinks(content).map(([id, label]) => <a key={id} href={`#${id}`}>{label}</a>)}
           {content.policy.visible && <a href="#policy">Chính sách</a>}
         </nav>
+        <Socials settings={settings} />
         <p>© {new Date().getFullYear()} {settings.brand}. {settings.address}</p>
         {settings.disclaimer && <p className="disclaimer">{settings.disclaimer}</p>}
       </div>

@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { CircleCheck, Clock, Mail, MapPin, Phone } from 'lucide-react';
+import { CircleCheck, Clock, Mail, MapPin, MessageCircle, Phone } from 'lucide-react';
 import { api } from '../api.js';
-import { FacebookIcon } from '../icons.jsx';
+import Socials from './Socials.jsx';
 
 export default function Contact({ data, settings, services, zaloUrl }) {
   const [state, setState] = useState({ status: 'idle', error: '' });
@@ -23,13 +23,14 @@ export default function Contact({ data, settings, services, zaloUrl }) {
         <div className="contact-info">
           <h2 data-fx="title">{data.title}</h2>
           <p>{data.description}</p>
-          <ul data-fx="left">
+          <ul className="contact-list" data-fx="left">
             <li><Phone size={22} aria-hidden="true" /><a href={`tel:${settings.phone.replace(/[^\d+]/g, '')}`}>{settings.phone}</a></li>
+            <li><MessageCircle size={22} aria-hidden="true" /><a href={zaloUrl} target="_blank" rel="noreferrer">Zalo: {settings.zalo}</a></li>
             <li><Mail size={22} aria-hidden="true" /><a href={`mailto:${settings.email}`}>{settings.email}</a></li>
-            <li><FacebookIcon size={22} /><a href={settings.facebook} target="_blank" rel="noreferrer">Fanpage Facebook</a></li>
             <li><MapPin size={22} aria-hidden="true" />{settings.address}</li>
             <li><Clock size={22} aria-hidden="true" />{settings.hours}</li>
           </ul>
+          <Socials settings={settings} />
           {data.image && <img className="contact-photo" src={data.image} alt="" loading="lazy" />}
         </div>
 
