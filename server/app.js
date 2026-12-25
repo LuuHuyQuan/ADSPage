@@ -6,8 +6,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { promisify } from 'node:util';
 import { localize } from '../shared/languages.js';
+import { linkTo, parsePath, slugsOf } from '../shared/routes.js';
 import { isImage, saveImage } from './images.js';
 import { defaultContent } from './default-content.js';
+import { allPages, pageData, pageMeta } from './page-data.js';
+import { themeColor, themeStyle } from './theme.js';
 
 const scrypt = promisify(crypto.scrypt);
 const SESSION_MS = 7 * 24 * 60 * 60 * 1000;
@@ -39,12 +42,12 @@ export function conform(template, value) {
 const tooBig = (v) => (typeof v === 'string' ? v.length > MAX_TEXT
   : Boolean(v) && typeof v === 'object' && ((Array.isArray(v) && v.length > MAX_ITEMS) || Object.values(v).some(tooBig)));
 
-/** Gọi visit(đối tượng, tên trường) cho mỗi cặp chữ Việt và Anh. */
-function eachPair(value, visit) {
+/** Gọi visit(đối tượng, tên trường, đối tượng cùng vị trí ở bản cũ) cho mỗi cặp chữ Việt và Anh. */
+function eachPair(value, visit, before) {
   if (!value || typeof value !== 'object') return;
   for (const [key, v] of Object.entries(value)) {
-    if (typeof v === 'string' && typeof value[`${key}_en`] === 'string') visit(value, key);
-    else eachPair(v, visit);
+    if (typeof v === 'string' && typeof value[`${key}_en`] === 'string') visit(value, key, before);
+    else eachPair(v, visit, before?.[key]);
   }
 }
 const shipped = new Map(); // bản dịch mẫu -> các câu tiếng Việt mà nó dịch
@@ -52,19 +55,44 @@ eachPair(defaultContent, (o, k) => shipped.set(o[`${k}_en`], (shipped.get(o[`${k
 
 /** Chữ tiếng Việt vừa đổi mà bản tiếng Anh vẫn là câu mẫu cũ thì bỏ câu mẫu đó, để trang tiếng Anh không ghi sai. */
 function dropStaleEnglish(content, previous) {
+  const pair = (a, b) => `${a}\0${b}`;
   const known = new Set();
-  eachPair(previous, (o, k) => known.add(o[k]));
-  let dropped = 0;
-  eachPair(content, (o, k) => {
-    const meant = shipped.get(o[`${k}_en`]);
-    if (!o[`${k}_en`] || !meant || meant.has(o[k]) || known.has(o[k])) return;
-    o[`${k}_en`] = '';
-    dropped++;
+  const seen = new Set(); // câu tiếng Anh từng nằm ở ô cùng tên. Câu chưa từng có là chủ trang vừa gõ.
+  const twins = new Map(); // câu này đã có bản dịch ở mục khác, ví dụ cùng một chủ đề bài viết
+  eachPair(previous, (o, k) => {
+    known.add(pair(o[k], o[`${k}_en`]));
+    seen.add(pair(k, o[`${k}_en`]));
+    if (o[`${k}_en`]) twins.set(pair(k, o[k]), o[`${k}_en`]);
   });
+  let dropped = 0;
+  eachPair(content, (o, k, before) => {
+    if (before?.[k] === o[k]) return; // tiếng Việt vẫn vậy
+    const en = o[`${k}_en`];
+    const meant = shipped.get(en);
+    if (!en || !meant || !seen.has(pair(k, en)) || meant.has(o[k]) || known.has(pair(o[k], en)) || known.has(pair(o[k], ''))) return;
+    o[`${k}_en`] = twins.get(pair(k, o[k])) || '';
+    if (!o[`${k}_en`]) dropped++;
+  }, previous);
   return dropped;
 }
 function blankOf(item) {
   return Object.fromEntries(Object.entries(item).map(([k, v]) => [k, typeof v === 'boolean' ? false : '']));
+}
+
+/** Bản cũ lấy mô tả trang làm lời giới thiệu ở chân trang. Giữ chữ của chủ trang, không thay bằng câu mẫu. */
+function fromOldVersion(saved) {
+  const { seoDescription, seoDescription_en } = saved.settings || {};
+  if (saved.footer || !seoDescription) return saved;
+  return { ...saved, footer: { text: seoDescription, ...(seoDescription_en !== undefined && { text_en: seoDescription_en }) } };
+}
+
+/** Ghi sẵn đường dẫn của từng dịch vụ và bài viết, để sau này sửa tên thì địa chỉ cũ vẫn dùng được. */
+function withSlugs(content) {
+  const named = (part) => {
+    const slugs = slugsOf(part.items);
+    return { ...part, items: part.items.map((item, i) => (item.title.trim() ? { ...item, slug: slugs[i] } : item)) };
+  };
+  return { ...content, services: named(content.services), blog: named(content.blog) };
 }
 
 /** Một người dùng IPv6 có cả dải /64, nên gộp cả dải đó làm một. */
@@ -84,9 +112,7 @@ function limiter(max, windowMs) {
   };
 }
 
-const errorPage = (vi, en) => `<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${vi}</title><h1>${vi}</h1><p lang="en">${en}</p><p><a href="/">Về trang chủ / Home</a></p></html>`;
-
-export function createApp({ dataDir }) {
+export function createApp({ dataDir, siteUrl = '' }) {
   const uploadsDir = path.join(dataDir, 'uploads');
   fs.mkdirSync(uploadsDir, { recursive: true });
   const file = (name) => path.join(dataDir, name);
@@ -113,7 +139,7 @@ export function createApp({ dataDir }) {
   }
 
   let cached = null; // đọc file một lần, bỏ khi lưu nội dung mới
-  const getContent = () => (cached ||= conform(defaultContent, readJson('content.json', {})));
+  const getContent = () => (cached ||= withSlugs(conform(defaultContent, fromOldVersion(readJson('content.json', {})))));
   const getAdmin = () => readJson('admin.json', null);
 
   async function setPassword(password) {
@@ -169,22 +195,21 @@ export function createApp({ dataDir }) {
   api.use(express.json({ limit: '32kb' }));
   api.use((req, res, next) => { res.set('Cache-Control', 'no-store'); next(); });
 
-  api.get('/content', (req, res) => res.json(getContent()));
 
   api.post('/contact', (req, res) => {
     const clean = (v, max) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
     const body = req.body || {};
     if (body.website) return res.json({ ok: true }); // ô ẩn, chỉ bot mới điền
     const message = { name: clean(body.name, 100), phone: clean(body.phone, 30), service: clean(body.service, 150), text: clean(body.text, 3000) };
-    const say = (vi, en) => ({ error: body.lang === 'en' ? en : vi });
-    if (!message.name) return res.status(400).json(say('Hãy nhập tên của bạn.', 'Please enter your name.'));
-    if (message.phone.replace(/\D/g, '').length < 9) return res.status(400).json(say('Số điện thoại chưa đúng. Hãy kiểm tra lại.', 'That phone number doesn’t look right. Please check it.'));
-    if (contacts.blocked(clientOf(req))) return res.status(429).json(say('Bạn đã gửi nhiều lần. Hãy thử lại sau 10 phút hoặc nhắn Zalo.', 'You have sent several requests. Try again in 10 minutes or message us on Zalo.'));
+    const say = (vi) => ({ error: label(vi, body.lang === 'en' ? 'en' : 'vi') });
+    if (!message.name) return res.status(400).json(say('Hãy nhập tên của bạn.'));
+    if (message.phone.replace(/\D/g, '').length < 9) return res.status(400).json(say('Số điện thoại chưa đúng. Hãy kiểm tra lại.'));
+    if (contacts.blocked(clientOf(req))) return res.status(429).json(say('Bạn đã gửi nhiều lần. Hãy thử lại sau 10 phút hoặc nhắn Zalo.'));
     try {
       addMessage(message);
     } catch (err) {
       console.error(err);
-      return res.status(500).json(say('Chưa gửi được. Hãy thử lại hoặc nhắn Zalo cho chúng tôi.', 'We could not send your request. Please try again or message us on Zalo.'));
+      return res.status(500).json(say('Chưa gửi được. Hãy thử lại hoặc nhắn Zalo cho chúng tôi.'));
     }
     contacts.hit(clientOf(req));
     res.json({ ok: true });
@@ -197,6 +222,13 @@ export function createApp({ dataDir }) {
   }
 
   api.get('/session', (req, res) => res.json({ authed: isAuthed(req), needsSetup: !getAdmin() }));
+
+  /** Chữ giao diện chủ trang đã đặt. Khi không đọc được dữ liệu thì dùng câu mẫu, để trang lỗi vẫn hiện. */
+  function label(text, lang) {
+    let labels = {};
+    try { labels = localize(getContent().labels, lang); } catch { /* lỗi đã được ghi ở nơi gọi */ }
+    return labels[text] || text;
+  }
 
   api.post('/setup', async (req, res) => {
     if (getAdmin()) return res.status(409).json({ error: 'Mật khẩu quản trị đã được tạo.' });
@@ -223,12 +255,13 @@ export function createApp({ dataDir }) {
     res.json({ ok: true });
   });
 
+  api.get('/admin/content', (req, res) => res.json(getContent())); // có cả mục đang tạm ẩn nên chỉ quản trị xem được
   api.put('/admin/content', (req, res) => {
     if (!req.body || typeof req.body !== 'object' || !req.body.settings) return res.status(400).json({ error: 'Dữ liệu không hợp lệ.' });
     if (tooBig(req.body)) return res.status(400).json({ error: 'Chưa lưu được: có ô dài quá 20.000 ký tự hoặc danh sách quá 60 mục. Hãy rút gọn rồi lưu lại.' });
     // base là bản mà trang quản trị đã tải về lúc bắt đầu sửa.
-    const base = req.body.base && conform(defaultContent, req.body.base);
-    const content = conform(defaultContent, req.body);
+    const base = req.body.base && withSlugs(conform(defaultContent, req.body.base));
+    const content = withSlugs(conform(defaultContent, req.body));
     const untranslated = dropStaleEnglish(content, base || getContent());
     const now = JSON.stringify(getContent());
     if (base && JSON.stringify(base) !== now && JSON.stringify(content) !== now) return res.status(409).json({ error: 'Chưa lưu. Nội dung đã được sửa ở tab hoặc máy khác. Hãy chép lại phần đang sửa rồi tải lại trang.' });
@@ -282,32 +315,80 @@ export function createApp({ dataDir }) {
   });
   app.use('/api', api);
 
-  /** Chèn tiêu đề, mô tả và nội dung vào HTML để trang hiện ngay, không phải chờ tải. */
-  function renderHtml(html, { lang = 'vi', origin = '', head = '', render } = {}) {
+  const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  const originOf = (req) => siteUrl.replace(/\/+$/, '') || `${req.protocol}://${req.get('host')}`;
+
+  app.get('/robots.txt', (req, res) => res.type('text').send(`User-agent: *\nDisallow: /admin\nDisallow: /api/\n\nSitemap: ${originOf(req)}/sitemap.xml\n`));
+  app.get('/sitemap.xml', (req, res) => {
+    const url = (href) => esc(originOf(req) + href);
+    const entry = (own, page) => `<url><loc>${url(own)}</loc>${['vi', 'en'].map((l) => `<xhtml:link rel="alternate" hreflang="${l}" href="${url(page[l])}"/>`).join('')}</url>`;
+    res.type('xml').send(`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">${allPages(getContent()).flatMap((page) => [entry(page.vi, page), entry(page.en, page)]).join('')}</urlset>`);
+  });
+
+  /** Dữ liệu của trang ứng với đường dẫn, null nếu không có trang đó. Giữ lại đến khi nội dung thay đổi. */
+  let pages = { of: null, made: new Map() };
+  function pageOf(pathname) {
     const content = getContent();
-    const { seoTitle, seoDescription } = localize(content.settings, lang);
-    const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-    const json = JSON.stringify(content).replace(/</g, '\\u003c');
+    if (pages.of !== content) pages = { of: content, made: new Map() };
+    const route = parsePath(pathname);
+    if (!route) return null;
+    const key = linkTo(route.lang, route.page, route.slug);
+    if (!pages.made.has(key)) {
+      const data = pageData(content, route);
+      if (!data) return null; // không nhớ đường dẫn sai, để không đầy bộ nhớ
+      pages.made.set(key, data);
+    }
+    return pages.made.get(key);
+  }
+
+  /** Chèn tiêu đề, mô tả và nội dung vào HTML để trang hiện ngay, không phải chờ tải. */
+  function renderHtml(html, { data, origin = '', head = '', render, admin = false } = {}) {
+    const { route: { lang, page, slug } } = data;
+    const meta = pageMeta(data);
+    const url = (l) => esc(origin + linkTo(l, page, slug));
+    const style = !admin && themeStyle(getContent().theme);
+    const { favicon } = data.content.settings;
+    const image = meta.image && esc(meta.image.startsWith('/') ? origin + meta.image : meta.image);
+    const json = JSON.stringify(data).replace(/</g, '\\u003c');
+    const tags = [
+      `<link rel="canonical" href="${url(lang)}" />`,
+      ...[['vi', 'vi'], ['en', 'en'], ['x-default', 'vi']].map(([code, l]) => `<link rel="alternate" hreflang="${code}" href="${url(l)}" />`),
+      ...[['title', esc(meta.title)], ['description', esc(meta.description)], ['type', page === 'blog' && slug ? 'article' : 'website'], ['url', url(lang)], ['image', image]]
+        .filter(([, v]) => v).map(([k, v]) => `<meta property="og:${k}" content="${v}" />`),
+    ].join('');
     return html
-      .replace('<html lang="vi">', `<html lang="${lang}">`)
-      .replace('<!--languages-->', () => [['vi', '/'], ['en', '/en'], ['x-default', '/']]
-        .map(([code, url]) => `<link rel="alternate" hreflang="${code}" href="${esc(origin + url)}" />`).join(''))
-      .replace('__TITLE__', () => esc(seoTitle))
-      .replace('__DESCRIPTION__', () => esc(seoDescription))
+      .replace('<html lang="vi">', `<html lang="${lang}"${style ? ` style="${style}"` : ''}>`)
+      .replace(/<link rel="icon"[^>]*>/, (icon) => (favicon ? `<link rel="icon" href="${esc(favicon)}" />` : icon))
+      .replace(/(<meta name="theme-color" content=")[^"]*/, (_, start) => start + themeColor(getContent().theme))
+      .replace('<!--languages-->', () => tags)
+      .replace('__TITLE__', () => esc(meta.title))
+      .replace('__DESCRIPTION__', () => esc(meta.description))
       .replace('<!--content-->', () => `${head}<script type="application/json" id="content">${json}</script>`)
-      .replace('<div id="root"></div>', (empty) => (render ? `<div id="root">${render(content, lang)}</div>` : empty));
+      .replace('<div id="root"></div>', (empty) => (render ? `<div id="root">${render(data)}</div>` : empty));
+  }
+
+  /** Trang báo lỗi, ngôn ngữ theo đường dẫn khách đang mở. */
+  function errorPage(req, title) {
+    const lang = /^\/en(\/|$)/.test(req.path) ? 'en' : 'vi';
+    let theme = '';
+    try { theme = themeStyle(getContent().theme); } catch { /* giữ màu mặc định */ }
+    const main = theme.match(/--main:(#\w+)/)?.[1] || '#0870be';
+    const [name, home] = [title, 'Về trang chủ'].map((text) => esc(label(text, lang)));
+    return `<!doctype html><html lang="${lang}"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta name="robots" content="noindex"><title>${name}</title>
+<body style="display:grid;place-content:center;justify-items:center;gap:28px;min-height:100vh;margin:0;padding:24px;box-sizing:border-box;background:#f0f7fd;color:#071f3d;font:17px/1.6 'Segoe UI',Roboto,Arial,sans-serif;text-align:center">
+<h1 style="margin:0;font-size:36px;line-height:1.25">${name}</h1><a href="${linkTo(lang, 'home')}" style="padding:14px 28px;border-radius:99px;background:${main};color:#fff;font-weight:600;text-decoration:none">${home}</a></body></html>`;
   }
 
   /** Đặt sau cùng: không để lộ đường dẫn và mã nguồn trong trang lỗi. */
   function finish() {
-    app.use((req, res) => res.status(404).type('html').send(errorPage('Không tìm thấy trang', 'Page not found')));
+    app.use((req, res) => res.status(404).type('html').send(errorPage(req, 'Không tìm thấy trang')));
     app.use((err, req, res, next) => {
       if (res.headersSent) return next(err);
       const status = err.status >= 400 && err.status < 500 ? err.status : 500;
       if (status === 500) console.error(err);
-      res.status(status).set('Cache-Control', 'no-store').type('html').send(status === 500 ? errorPage('Máy chủ gặp lỗi', 'Server error') : errorPage('Không tìm thấy trang', 'Page not found'));
+      res.status(status).set('Cache-Control', 'no-store').type('html').send(status === 500 ? errorPage(req, 'Có lỗi xảy ra. Hãy thử lại.') : errorPage(req, 'Không tìm thấy trang'));
     });
   }
 
-  return { app, setupCode, renderHtml, finish };
+  return { app, setupCode, originOf, pageOf, renderHtml, finish };
 }

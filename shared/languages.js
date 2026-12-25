@@ -1,7 +1,8 @@
 // Dùng chung cho máy chủ và trình duyệt. Bản tiếng Anh của trường "title" nằm ngay cạnh, tên là "title_en".
 const SAME_IN_BOTH = new Set([
   'brand', 'logo', 'phone', 'zalo', 'email', 'facebook', 'messenger', 'tiktok', 'instagram', 'youtube',
-  'mapQuery', 'image', 'photo', 'icon', 'focus',
+  'mapQuery', 'image', 'image2', 'photo', 'icon', 'focus', 'slug', 'date',
+  'favicon', 'shareImage', 'color', 'dark', 'section', 'page', 'url', 'goes', 'seconds', 'homeCount',
 ]);
 
 export const isTranslatable = (key) => !SAME_IN_BOTH.has(key) && !key.endsWith('_en');

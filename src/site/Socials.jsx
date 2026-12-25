@@ -1,4 +1,5 @@
 import { FacebookIcon } from '../icons.jsx';
+import { linkOf } from './links.js';
 
 const stroke = { fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinejoin: 'round' };
 const svg = (children) => <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">{children}</svg>;
@@ -11,21 +12,14 @@ const CHANNELS = [
   ['youtube', 'YouTube', svg(<><rect {...stroke} x="2" y="5" width="20" height="14" rx="4" /><path fill="currentColor" d="m10 9 5 3-5 3z" /></>)],
 ];
 
-/** Thiếu https:// thì thêm vào. Chữ không giống đường dẫn (ví dụ "@tenkenh") thì bỏ qua. */
-function linkOf(value) {
-  const link = value.trim();
-  if (/^https?:\/\//i.test(link)) return link;
-  return /^[\w-]+(\.[\w-]+)+\//.test(link) ? `https://${link}` : '';
-}
-
 /** Kênh nào để trống trong trang quản trị thì không hiện. */
-export default function Socials({ settings }) {
+export default function Socials({ settings, iconsOnly = false }) {
   const shown = CHANNELS.filter(([key]) => linkOf(settings[key]));
   if (!shown.length) return null;
   return (
-    <ul className="socials">
+    <ul className={iconsOnly ? 'socials is-icons' : 'socials'}>
       {shown.map(([key, name, icon]) => (
-        <li key={key}><a href={linkOf(settings[key])} target="_blank" rel="noreferrer">{icon}{name}</a></li>
+        <li key={key}><a href={linkOf(settings[key])} target="_blank" rel="noreferrer" aria-label={iconsOnly ? name : undefined}>{icon}{!iconsOnly && name}</a></li>
       ))}
     </ul>
   );

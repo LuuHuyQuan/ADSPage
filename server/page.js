@@ -13,9 +13,10 @@ export function createPreloads(dist) {
   const page = manifest['src/site/Site.jsx'];
   const scripts = [page.file, ...page.imports.map((key) => manifest[key]).filter((c) => !c.isEntry).map((c) => c.file)];
   const fonts = fs.readdirSync(path.join(dist, 'assets')).filter((f) => /-(latin|vietnamese)-(400|700)-normal-.+\.woff2$/.test(f));
-  return [
-    ...page.css.map((f) => `<link rel="stylesheet" crossorigin href="/${f}" />`),
+  const styles = page.css.map((f) => `<link rel="stylesheet" crossorigin href="/${f}" />`).join('');
+  const head = [
     ...scripts.map((f) => `<link rel="modulepreload" crossorigin href="/${f}" />`),
     ...fonts.map((f) => `<link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/${f}" />`),
   ].join('');
+  return { head, styles };
 }

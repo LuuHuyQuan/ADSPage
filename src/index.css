@@ -1,15 +1,18 @@
 :root {
-  --navy: #0e2c57;
-  --navy-deep: #091f3f;
-  --sun: #ffc83a;
+  /* Bảng màu mặc định. Chủ trang đổi màu trong quản trị thì server/theme.js ghi đè các biến này trên thẻ html. */
+  --main: #0870be; --main-deep: #065793; --main-dark: #064a85; --main-bright: #0876c6; --main-lite: #7fccfa; --main-lite2: #a9ddfc;
+  --navy: #0a2a4d; --navy-deep: #061a33; --glow: #0b5e9f; --inky: #071f3d;
+  --sky: #bfe3f8; --sky-soft: #d9effb; --pale: #f0f7fd; --main-tint: #dceefa; --main-line: #d8e5f0;
   --text: 'Be Vietnam Pro', system-ui, sans-serif;
+  --round: 20px;
+  --shadow: 0 18px 40px -22px #0a2a4d59;
 }
 /* Đổi nền của một phần chỉ cần đổi class, chữ và nút bên trong tự đổi màu theo. */
-:root, .light { --ink: #10203a; --body: #46536a; --blue: #1657c4; --blue-deep: #0f429a; --on-blue: #fff; --soft: #eaf1fb; --line: #d5dfed; --field: #97a6bd; }
-.dark { --ink: #fff; --body: #c8d5e8; --blue: var(--sun); --blue-deep: #ffd76e; --on-blue: #10203a; --soft: #ffffff14; --line: #ffffff2e; --field: #ffffff80; }
+:root, .light { --ink: var(--inky); --body: #47586d; --blue: var(--main); --blue-deep: var(--main-deep); --on-blue: #fff; --soft: var(--pale); --tint: var(--main-tint); --line: var(--main-line); --field: #8fa3b8; }
+.dark { --ink: #fff; --body: #cddceb; --blue: var(--main-lite); --blue-deep: var(--main-lite2); --on-blue: var(--navy-deep); --soft: #ffffff14; --tint: #ffffff1c; --line: #ffffff2b; --field: #ffffff80; }
 .light, .dark { color: var(--body); }
 *, *::before, *::after { box-sizing: border-box; }
-html { scroll-behavior: smooth; scroll-padding-top: 74px; -webkit-text-size-adjust: 100%; }
+html { scroll-behavior: smooth; scroll-padding-top: 96px; -webkit-text-size-adjust: 100%; }
 body { margin: 0; font: 400 1rem/1.65 var(--text); color: var(--body); background: #fff; -webkit-font-smoothing: antialiased; }
 h1, h2, h3, h4, p, ul, ol, figure, blockquote { margin: 0; padding: 0; }
 ul, ol { list-style: none; }

@@ -6,9 +6,9 @@ import { useEffect } from 'react';
  * - .photo: --y chạy -1 → 1 khi khung ảnh đi qua màn hình
  * Người dùng bật "giảm chuyển động" thì không có gì chạy và mọi thứ hiện sẵn.
  */
-export function useScrollFx(ready) {
+export function useScrollFx() {
   useEffect(() => {
-    if (!ready || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const root = document.documentElement;
     root.classList.add('fx');
 
@@ -44,5 +44,5 @@ export function useScrollFx(ready) {
       window.removeEventListener('scroll', request);
       window.removeEventListener('resize', request);
     };
-  }, [ready]);
+  }, []);
 }

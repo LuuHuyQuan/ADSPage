@@ -1,12 +1,15 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
 import { ExternalLink, Inbox, KeyRound, LogOut, Trash2 } from 'lucide-react';
 import { api } from '../api.js';
+import { isTranslatable } from '../../shared/languages.js';
 import Fields from './Fields.jsx';
 import { SECTIONS } from './schema.js';
 import { UploadingContext } from './uploading.js';
 import './admin.css';
 
 const setupCode = new URLSearchParams(window.location.search).get('setup');
+
+const hasText = (f) => (f.type === 'list' ? f.fields.some(hasText) : ['text', 'area'].includes(f.type) && isTranslatable(f.key));
 
 /** Lấy bản máy chủ vừa lưu, nhưng giữ những gì chủ trang gõ thêm trong lúc chờ. */
 function merge(now, sent, stored) {
@@ -113,6 +116,7 @@ export default function Admin() {
   const [lang, setLang] = useState('vi');
   const [saving, setSaving] = useState(false);
   const [note, setNote] = useState(null);
+  const [query, setQuery] = useState({ text: '', keys: null }); // lọc ô chữ trong mục có nhiều ô
   const [revision, setRevision] = useState(0); // tăng lên để dựng lại biểu mẫu khi bỏ thay đổi
 
   const [uploads, setUploads] = useState(0);
@@ -126,7 +130,7 @@ export default function Admin() {
   useEffect(() => { document.title = 'Quản trị trang web'; api('GET', '/session').then(setSession, fail); }, [fail]);
   useEffect(() => {
     // Có draft nghĩa là vừa đăng nhập lại: giữ bản đang sửa.
-    if (session?.authed && !draft) api('GET', '/content').then((c) => { setDraft(c); setSaved(c); }, fail);
+    if (session?.authed && !draft) api('GET', '/admin/content').then((c) => { setDraft(c); setSaved(c); }, fail);
   }, [session?.authed, draft, fail]);
   // Yêu cầu mới của khách tự hiện, không cần tải lại trang. Mất mạng thoáng qua thì không báo lỗi khi đang sửa phần khác.
   useEffect(() => {
@@ -179,8 +183,16 @@ export default function Admin() {
   if (!draft) return <p className="ad-empty">{note ? note.text : 'Đang tải nội dung…'}</p>;
 
   const section = SECTIONS.find((s) => s.id === tab);
+  const plain = (text) => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/gi, 'd').replace(/[‘’]/g, "'").replace(/\*/g, '').toLowerCase();
+  // Chỉ lọc lại khi gõ ô tìm. Lọc theo chữ đang sửa thì ô vừa tìm được sẽ biến mất giữa lúc gõ.
+  const find = (text) => {
+    const wanted = plain(text.trim());
+    const matches = (f) => [f.label, draft[tab][f.key], draft[tab][`${f.key}_en`]].some((v) => plain(v || '').includes(wanted));
+    setQuery({ text, keys: wanted ? section.fields.filter((f) => f.type !== 'heading' && matches(f)).map((f) => f.key) : null });
+  };
+  const fields = query.keys ? section.fields.filter((f) => query.keys.includes(f.key)) : section?.fields;
   const unread = (messages || []).filter((m) => !m.read).length;
-  const tabButton = (id, children) => <button key={id} type="button" disabled={uploads > 0} aria-current={tab === id ? 'page' : undefined} onClick={() => { setTab(id); window.scrollTo(0, 0); }}>{children}</button>;
+  const tabButton = (id, children) => <button key={id} type="button" disabled={uploads > 0} aria-current={tab === id ? 'page' : undefined} onClick={() => { setTab(id); setQuery({ text: '', keys: null }); window.scrollTo(0, 0); }}>{children}</button>;
 
   return (
     <div className="ad">
@@ -189,7 +201,7 @@ export default function Admin() {
         <nav aria-label="Các phần của trang">
           {tabButton('messages', <><Inbox size={18} aria-hidden="true" /> Yêu cầu của khách {unread > 0 && <b>{unread}</b>}</>)}
           <hr />
-          {SECTIONS.map((s) => tabButton(s.id, <>{s.name}{draft[s.id].visible === false && <em>Đang ẩn</em>}</>))}
+          {SECTIONS.map((s) => <Fragment key={s.id}>{s.group && <h2>{s.group}</h2>}{tabButton(s.id, <>{s.name}{draft[s.id].visible === false && <em>Đang ẩn</em>}</>)}</Fragment>)}
           <hr />
           {tabButton('password', <><KeyRound size={18} aria-hidden="true" /> Đổi mật khẩu</>)}
           <button type="button" onClick={logout}><LogOut size={18} aria-hidden="true" /> Đăng xuất</button>
@@ -208,8 +220,11 @@ export default function Admin() {
         )}
         {section && (
           <div className="ad-form" key={`${section.id}-${revision}-${lang}`}>
+            {section.search && <div className="ad-field"><label htmlFor="loc">Tìm câu cần sửa</label><input id="loc" type="search" value={query.text} aria-describedby="loc-hint" onChange={(e) => find(e.target.value)} placeholder="Gõ chữ bạn thấy trên trang" /><p className="ad-hint" id="loc-hint">{lang === 'vi' ? 'Tên mỗi ô bên dưới là câu mẫu. Xóa trống ô nào thì trang dùng lại câu mẫu đó.' : 'Tên mỗi ô bên dưới là câu mẫu tiếng Việt.'}</p></div>}
+            {!fields.length && <p className="ad-hint">Không có câu nào khớp.</p>}
+            {lang === 'en' && !fields.some(hasText) && <p className="ad-hint">Phần này không có chữ cần dịch.</p>}
             <UploadingContext value={trackUpload}>
-            <Fields lang={lang} fields={section.fields} value={draft[section.id]} onExpired={expire} onChange={(update) => { setNote(null); setDraft((d) => ({ ...d, [section.id]: update(d[section.id]) })); }} />
+            <Fields lang={lang} fields={fields} value={draft[section.id]} onExpired={expire} onChange={(update) => { setNote(null); setDraft((d) => ({ ...d, [section.id]: update(d[section.id]) })); }} />
             </UploadingContext>
           </div>
         )}

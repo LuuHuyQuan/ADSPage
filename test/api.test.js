@@ -7,6 +7,10 @@ import sharp from 'sharp';
 import { createApp, conform } from '../server/app.js';
 import { defaultContent } from '../server/default-content.js';
 import { localize } from '../shared/languages.js';
+import { LAYOUTS } from '../shared/blocks.js';
+import { LABELS } from '../shared/labels.js';
+import { contrast, DEFAULT_THEME, themeStyle } from '../server/theme.js';
+import { linkTo, parsePath, readLink, slugsOf } from '../shared/routes.js';
 
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
 
@@ -44,12 +48,12 @@ test('chỉ tạo được mật khẩu bằng đúng mã và chỉ một lần'
 
 test('mọi API quản trị đều cần đăng nhập', async (t) => {
   const { call } = await start(t);
-  for (const [m, u] of [['PUT', '/content'], ['POST', '/upload'], ['POST', '/password'], ['GET', '/messages'], ['DELETE', '/messages/1']])
+  for (const [m, u] of [['PUT', '/content'], ['POST', '/upload'], ['POST', '/password'], ['GET', '/messages'], ['GET', '/content'], ['DELETE', '/messages/1']])
     assert.equal((await call(m, `/api/admin${u}`, m === 'GET' ? undefined : {})).status, 401, u);
 });
 
 test('lưu nội dung, tải ảnh lên và chặn file giả ảnh', async (t) => {
-  const { call, setupCode, base, renderHtml } = await start(t);
+  const { call, setupCode, base, renderHtml, pageOf } = await start(t);
   await call('POST', '/api/setup', { code: setupCode, password: 'test-only-pass' });
   const up = await call('POST', '/api/admin/upload', image(PNG));
   assert.match(up.body.url, /^\/uploads\/.+\.webp$/);
@@ -57,15 +61,15 @@ test('lưu nội dung, tải ảnh lên và chặn file giả ảnh', async (t) 
   assert.equal((await call('POST', '/api/admin/upload', image(Buffer.from('<svg onload=alert(1)></svg>')))).status, 400);
   assert.equal((await call('POST', '/api/admin/upload', image(Buffer.alloc(9 * 1024 * 1024)))).status, 413);
 
-  const content = (await call('GET', '/api/content')).body;
+  const content = (await call('GET', '/api/admin/content')).body;
   content.about.image = up.body.url;
   content.settings.brand = '</script><b>$&';
   content.la = 'bỏ';
   assert.equal((await call('PUT', '/api/admin/content', content)).status, 200);
-  const saved = (await call('GET', '/api/content', undefined, false)).body;
+  const saved = (await call('GET', '/api/admin/content')).body;
   assert.equal(saved.about.image, up.body.url);
   assert.equal(saved.la, undefined);
-  const html = renderHtml('<!--content-->');
+  const html = renderHtml('<!--content-->', { data: pageOf('/') });
   assert.equal(html.match(/<\/script>/g).length, 1);
 });
 
@@ -111,7 +115,7 @@ test('nội dung mặc định có đủ bản tiếng Anh', () => {
   const missing = [];
   (function walk(v, at) {
     if (Array.isArray(v)) return v.forEach((x, i) => walk(x, `${at}[${i}]`));
-    if (v && typeof v === 'object') for (const k of Object.keys(v)) { if (k.endsWith('_en') && !v[k]) missing.push(`${at}.${k}`); walk(v[k], `${at}.${k}`); }
+    if (v && typeof v === 'object') for (const k of Object.keys(v)) { if (k.endsWith('_en') && !v[k] && v[k.slice(0, -3)]) missing.push(`${at}.${k}`); walk(v[k], `${at}.${k}`); }
   })(defaultContent, '');
   assert.deepEqual(missing, []);
 });
@@ -123,8 +127,8 @@ test('localize dùng tiếng Việt khi chưa dịch', () => {
 });
 
 test('trang /en có tiêu đề tiếng Anh và liên kết hai ngôn ngữ', async (t) => {
-  const { renderHtml, call } = await start(t);
-  const html = renderHtml('<html lang="vi"><title>__TITLE__</title><!--languages-->', { lang: 'en', origin: 'https://a.vn"' });
+  const { renderHtml, pageOf, call } = await start(t);
+  const html = renderHtml('<html lang="vi"><title>__TITLE__</title><!--languages-->', { data: pageOf('/en'), origin: 'https://a.vn"' });
   assert.match(html, /<html lang="en"><title>FagePage \| Facebook, Instagram, TikTok and/);
   assert.match(html, /hreflang="en" href="https:\/\/a\.vn&quot;\/en"/);
   assert.match((await call('POST', '/api/contact', { name: '', lang: 'en' })).body.error, /enter your name/);
@@ -174,7 +178,7 @@ test('hộp thư đầy thì giữ lại yêu cầu chưa xử lý', async (t) =
 async function signedIn(t) {
   const made = await start(t);
   await made.call('POST', '/api/setup', { code: made.setupCode, password: 'test-only-pass' });
-  const read = async () => (await made.call('GET', '/api/content')).body;
+  const read = async () => (await made.call('GET', '/api/admin/content')).body;
   return { ...made, read, save: (body) => made.call('PUT', '/api/admin/content', body) };
 }
 
@@ -241,4 +245,157 @@ test('không ghi được yêu cầu thì báo khách bằng đúng ngôn ngữ 
   }
   fs.rmSync(box);
   assert.equal((await call('POST', '/api/contact', { name: 'An', phone: '0900000000' })).status, 200);
+});
+
+test('đường dẫn của mọi trang đọc và ghi khớp nhau', () => {
+  for (const lang of ['vi', 'en']) for (const [page, slug] of [['home'], ['about'], ['services'], ['services', 'mo-khoa'], ['blog', 'bai-1'], ['contact'], ['policy']]) {
+    const route = parsePath(linkTo(lang, page, slug));
+    assert.deepEqual([route.lang, route.page, route.slug || undefined], [lang, page, slug]);
+  }
+  for (const wrong of ['/khong-co', '/en/khong-co', '/lien-he/abc', '/dich-vu/a/b', '/%E0%A4%A']) assert.equal(parsePath(wrong), null, wrong);
+  assert.equal(new Set(slugsOf(['Đổi tên', 'đổi  tên!', '???', ''].map((title) => ({ title, slug: '' })))).size, 4);
+});
+
+test('trang dịch vụ và bài viết có đủ chữ, trang không có hoặc đã ẩn thì trả về rỗng', async (t) => {
+  const { pageOf, call, setupCode, base } = await start(t);
+  for (const lang of ['vi', 'en']) for (const page of ['services', 'blog']) for (const { slug } of pageOf(linkTo(lang, page)).content[page].items) {
+    const item = pageOf(linkTo(lang, page, slug)).content[page].items.find((i) => i.slug === slug);
+    for (const key of page === 'blog' ? ['body', 'excerpt', 'date', 'image'] : ['problems', 'prepare', 'questions', 'image', 'icon']) assert.ok(item[key], `${lang} ${slug} ${key}`);
+  }
+  assert.equal(pageOf('/dich-vu/khong-co'), null);
+  assert.equal(pageOf('/bai-viet').content.blog.items[0].body, undefined); // danh sách không gửi kèm cả bài
+
+  await call('POST', '/api/setup', { code: setupCode, password: 'test-only-pass' });
+  const content = (await call('GET', '/api/admin/content')).body;
+  const map = async () => (await fetch(`${base}/sitemap.xml`)).text();
+  assert.match(await map(), /\/en\/bai-viet/);
+  content.blog.visible = false;
+  assert.equal((await call('PUT', '/api/admin/content', content)).status, 200);
+  assert.equal(pageOf('/bai-viet'), null);
+  assert.doesNotMatch(await map(), /bai-viet/);
+  assert.match(await (await fetch(`${base}/robots.txt`)).text(), /Sitemap: http.+\/sitemap\.xml/);
+});
+
+test('mọi chữ trong giao diện đều sửa được ở quản trị', async (t) => {
+  const known = new Set(LABELS.map(([vi]) => vi));
+  assert.equal(known.size, LABELS.length);
+  const root = new URL('../src/site/', import.meta.url);
+  for (const name of fs.readdirSync(root, { recursive: true }).filter((f) => /\.jsx?$/.test(f))) {
+    const code = fs.readFileSync(new URL(name.replaceAll('\\', '/'), root), 'utf8');
+    for (const [, text] of code.matchAll(/\bt\((?:[^()']*\? )?'([^']+)'/g)) assert.ok(known.has(text), `${name}: ${text}`);
+  }
+  const { call, setupCode, pageOf, renderHtml, base } = await start(t);
+  await call('POST', '/api/setup', { code: setupCode, password: 'test-only-pass' });
+  const content = (await call('GET', '/api/admin/content')).body;
+  content.labels['Hãy nhập tên của bạn.'] = 'Cho tôi biết tên bạn.';
+  content.labels['Không tìm thấy trang_en'] = 'Nothing <here>';
+  content.theme.color = '#ffee00';
+  content.settings.favicon = '/uploads/x.webp';
+  await call('PUT', '/api/admin/content', content);
+  assert.equal((await call('POST', '/api/contact', { name: '' })).body.error, 'Cho tôi biết tên bạn.');
+  assert.match(await (await fetch(`${base}/en/khong-co`)).text(), /<h1[^>]*>Nothing &lt;here&gt;<\/h1>/);
+  assert.equal(pageOf('/').content.theme, undefined);
+  const html = renderHtml('<html lang="vi"><link rel="icon" type="image/svg+xml" href="/favicon.svg" />', { data: pageOf('/') });
+  assert.match(html, /<html lang="vi" style="--main:#\w{6};/);
+  assert.match(html, /<link rel="icon" href="\/uploads\/x\.webp" \/>/);
+});
+
+test('màu nào chủ trang chọn cũng giữ chữ dễ đọc', () => {
+  assert.equal(themeStyle(DEFAULT_THEME), '');
+  assert.equal(themeStyle({ color: 'red;}', dark: '"' }), '');
+  for (const color of ['#ffee00', '#ffffff', '#000000', '#e11d48', '#22c55e', '#7c3aed']) for (const dark of ['#0a2a4d', '#ffffff', '#3b0764', '#000000']) {
+    const v = Object.fromEntries(themeStyle({ color, dark }).split(';').map((x) => x.slice(2).split(':')));
+    assert.ok(contrast(v.main, '#ffffff') >= 5, `${color} nút`);
+    assert.ok(contrast(v['main-deep'], v.sky) >= 4.5, `${color} chữ trên nền nhạt`);
+    assert.ok(contrast(v['main-lite'], v.navy) >= 4.5, `${color} ${dark} chữ trên nền tối`);
+    assert.ok(contrast(v.inky, v.sky) >= 4.5, `${color} ${dark} tiêu đề`);
+  }
+});
+
+test('sửa tên dịch vụ thì địa chỉ cũ vẫn dùng được, mục chưa có tên hoặc tạm ẩn thì không hiện', async (t) => {
+  const { read, save, pageOf } = await signedIn(t);
+  const content = await read();
+  assert.equal(content.services.items[0].slug, 'mo-khoa-tai-khoan');
+  content.services.items[0].title = 'Tên khác';
+  content.services.items[1].hidden = true;
+  content.services.items[2].title = ' ';
+  await save(content);
+  assert.equal(pageOf('/dich-vu/mo-khoa-tai-khoan').content.services.items[0].title, 'Tên khác');
+  assert.equal(pageOf('/dich-vu').content.services.items.length, content.services.items.length - 2);
+  assert.equal(pageOf('/dich-vu/quang-cao-facebook'), null);
+});
+
+test('đổi chủ đề bài viết sang chủ đề đã có thì bản tiếng Anh đổi theo', async (t) => {
+  const { read, save } = await signedIn(t);
+  const base = await read();
+  const next = structuredClone(base);
+  next.blog.items[0].category = 'Bảo mật';
+  const { body } = await save({ ...next, base });
+  assert.deepEqual([body.untranslated, body.content.blog.items[0].category_en], [0, 'Security']);
+});
+
+test('trang vẫn hiện khi mọi danh sách trống, mọi khối đều ẩn hoặc xếp ở bất kỳ trang nào', async (t) => {
+  const { createServer } = await import('vite');
+  const vite = await createServer({ server: { middlewareMode: true, ws: false }, appType: 'custom', logLevel: 'error' });
+  t.after(() => vite.close());
+  const { render } = await vite.ssrLoadModule('/src/entry-server.jsx');
+  const { read, save, pageOf } = await signedIn(t);
+  const content = await read();
+  const paths = ['/', '/en', '/gioi-thieu', '/dich-vu', '/dich-vu/mo-khoa-tai-khoan', '/bai-viet', `/bai-viet/${content.blog.items[0].slug}`, '/lien-he', '/chinh-sach'];
+  const drawAll = (names) => names.map((p) => { const html = render(pageOf(p)); assert.match(html, /<h1/, p); assert.match(html, /<footer/, p); return html; });
+  drawAll(paths);
+  for (const [name, [, options]] of Object.entries(LAYOUTS)) content.layout[name] = [...Object.keys(options), 'khong-co'].map((section) => ({ section }));
+  await save(content);
+  drawAll(paths);
+  const empty = (v) => (Array.isArray(v) ? [] : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, empty(x)])) : v === true ? false : v);
+  const { layout, ...rest } = content;
+  await save({ ...empty(rest), layout });
+  drawAll(['/', '/en', '/gioi-thieu', '/lien-he']);
+  const blank = (v) => (Array.isArray(v) ? v.map(blank) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, blank(x)])) : typeof v === 'string' ? '' : v);
+  await save({ ...blank(rest), layout });
+  drawAll(['/', '/gioi-thieu', '/lien-he']);
+});
+
+test('địa chỉ đã lưu không đổi khi xếp lại, xóa bớt hay thêm mục trùng tên, kể cả tên dài', () => {
+  const title = 'Hướng dẫn mở khóa tài khoản Facebook bị vô hiệu hóa do vi phạm tiêu chuẩn cộng đồng, phần';
+  const name = (items) => { const slugs = slugsOf(items); return items.map((it, i) => ({ ...it, slug: slugs[i] })); };
+  const [a, b] = name([{ title: `${title} 1`, slug: '' }, { title: `${title} 2`, slug: '' }]);
+  assert.notEqual(a.slug, b.slug);
+  assert.ok(b.slug.length <= 80);
+  assert.deepEqual(slugsOf([b, a]), [b.slug, a.slug]);
+  assert.deepEqual(slugsOf([b]), [b.slug]);
+  assert.deepEqual(slugsOf([{ title: `${title} 1`, slug: '' }, a, b]).slice(1), [a.slug, b.slug]);
+});
+
+test('chỉ bỏ câu tiếng Anh khi đó đúng là câu mẫu cũ, không đụng chữ chủ trang vừa gõ', async (t) => {
+  const { read, save } = await signedIn(t);
+  const change = async (edit) => { const base = await read(); const next = structuredClone(base); edit(next); return (await save({ ...next, base })).body; };
+  let out = await change((c) => { c.labels['Nhắn Zalo_en'] = 'Ask on Zalo'; c.menu.items[1].label = 'Về chúng tôi'; c.menu.items[1].label_en = 'About'; });
+  assert.deepEqual([out.untranslated, out.content.labels['Nhắn Zalo_en'], out.content.menu.items[1].label_en], [0, 'Ask on Zalo', 'About']);
+  out = await change((c) => { c.labels['Gọi lại cho tôi'] = 'Gọi mình nhé'; });
+  assert.deepEqual([out.untranslated, out.content.labels['Gọi lại cho tôi_en']], [1, '']);
+});
+
+test('liên kết trong menu: nhận nhiều cách gõ, đúng ngôn ngữ, bỏ địa chỉ không an toàn', async () => {
+  const { menuLinks } = await import('../src/site/links.js');
+  const part = { visible: true, items: [{ slug: 'mo-khoa' }] };
+  const go = (url, lang = 'vi') => menuLinks([{ page: 'link', label: 'A', url }], { services: part, blog: part, policy: { visible: false, items: [] } }, { t: (x) => x, to: (page, slug) => linkTo(lang, page, slug) })[0]?.href;
+  assert.equal(go('www.shoplan.vn'), 'https://www.shoplan.vn');
+  assert.equal(go('shopee.vn/a?b=1'), 'https://shopee.vn/a?b=1');
+  assert.equal(go('dich-vu/mo-khoa'), '/dich-vu/mo-khoa');
+  assert.equal(go('/dich-vu/mo-khoa#contact', 'en'), '/en/dich-vu/mo-khoa#contact');
+  assert.equal(go('/en/lien-he'), '/lien-he');
+  assert.equal(go('/uploads/bang-gia.webp'), '/uploads/bang-gia.webp');
+  assert.equal(go('tel:0912'), 'tel:0912');
+  for (const bad of ['', ' ', 'javascript:alert(1)', ' JavaScript:alert(1)', 'data:text/html,x', '//evil.vn', 'abc', '/dich-vu/khong-co', '/chinh-sach']) assert.equal(go(bad), undefined, bad);
+  assert.equal(readLink('javascript:alert(1)//a.vn/'), null);
+});
+
+test('nâng cấp từ bản cũ: chân trang giữ mô tả của chủ trang', (t) => {
+  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'fagepage-'));
+  t.after(() => fs.rmSync(dataDir, { recursive: true }));
+  fs.writeFileSync(path.join(dataDir, 'content.json'), JSON.stringify({ settings: { brand: 'Shop Lan', seoDescription: 'Lan sửa điện thoại tại Huế' } }));
+  const { footer } = createApp({ dataDir }).pageOf('/').content;
+  assert.equal(footer.text, 'Lan sửa điện thoại tại Huế');
+  assert.equal(footer.helpButton, 'Nhắn Zalo');
 });

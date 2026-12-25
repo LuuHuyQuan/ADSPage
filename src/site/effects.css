@@ -4,7 +4,6 @@
 .fx [data-fx] { transition: opacity .6s ease-out, transform .6s ease-out; transition-delay: calc(var(--i, 0) * 70ms); }
 .fx [data-fx]:not([data-in]) { opacity: 0; transform: translateY(26px); }
 .fx [data-fx]:focus-within { opacity: 1; transform: none; }
-.fx [data-fx=side]:not([data-in]) { transform: translateX(-40px); }
 
 /* Tiêu đề kéo lên từ dưới một đường cắt, câu mô tả hiện theo sau. Khung ngoài đứng yên để đo vị trí. */
 .fx [data-fx=head], .fx [data-fx=head]:not([data-in]) { opacity: 1; transform: none; }
@@ -13,18 +12,16 @@
 .fx [data-fx=head] p { transition: opacity .6s .25s; }
 .fx [data-fx=head]:not([data-in]) p { opacity: 0; }
 
-/* Từng bước: đường kẻ chạy ra trước, chữ hiện theo sau */
-.fx [data-fx=line], .fx [data-fx=line]:not([data-in]) { opacity: 1; transform: none; }
-.fx [data-fx=line]::after { transform-origin: left; transition: transform .8s cubic-bezier(.65, 0, .2, 1) calc(var(--i, 0) * 120ms); }
-.fx [data-fx=line]:not([data-in])::after { transform: scaleX(0); }
-.fx [data-fx=line] > * { transition: opacity .6s, transform .6s ease-out, color .3s; transition-delay: calc(.15s + var(--i, 0) * 120ms); }
-.fx [data-fx=line]:not([data-in]) > * { opacity: 0; transform: translateY(20px); }
+/* Đường nối giữa các bước chạy ra sau khi thẻ hiện */
+.fx .steps li::after { transform-origin: left; transition: transform .4s calc(.35s + var(--i, 0) * 70ms); }
+.fx .steps li:not([data-in])::after { transform: scaleX(0); }
 
+/* Chừa 0,5% ảnh: nếu cắt hết, trình duyệt coi ảnh là khuất và chỉ tải khi đã cuộn tới. */
 /* Ảnh mở dần từ một phía. Cắt ở thẻ con vì clip-path trên chính khung làm IntersectionObserver không thấy nó. */
 .fx [data-fx=photo], .fx [data-fx=photo]:not([data-in]) { opacity: 1; transform: none; background: none; }
 .fx [data-fx=photo] img { transition: clip-path .9s cubic-bezier(.65, 0, .2, 1); clip-path: inset(0); }
-.fx [data-fx=photo]:not([data-in]) img { clip-path: inset(0 0 0 100%); }
-.fx :nth-child(even) > [data-fx=photo]:not([data-in]) img { clip-path: inset(0 100% 0 0); }
+.fx [data-fx=photo]:not([data-in]) img { clip-path: inset(0 0 0 99.5%); }
+.fx :nth-child(even) > [data-fx=photo]:not([data-in]) img { clip-path: inset(0 99.5% 0 0); }
 
 .fx .photo img { transform: translateY(calc(-5.3% + var(--y, 0) * 5%)); }
 
@@ -35,18 +32,11 @@
   .fx main [data-fx]:focus-within { animation: none; } /* đang dùng bàn phím ở đâu thì chỗ đó phải rõ */
   .fx #contact [data-fx] { animation: none; } /* cuối trang vẫn phải rõ để gửi được */
   .fx main .photo[data-fx] { animation-name: leave-photo; }
-  .fx .hero-texts { animation: leave-hero linear forwards; animation-timeline: view(); animation-range: exit 0% exit 100%; }
-}
-@supports (animation-timeline: view()) {
-  @media (min-width: 761px) {
-    .fx .hero-media { animation: hero-drift linear forwards; animation-timeline: view(); animation-range: exit 0% exit 100%; }
-    .fx .hero { overflow: clip; }
-  }
+  .fx .hero-words { animation: leave-hero linear forwards; animation-timeline: view(); animation-range: exit 0% exit 100%; }
 }
 @keyframes leave { to { opacity: 0; translate: 0 -28px; } }
 @keyframes leave-photo { to { opacity: .1; scale: .95; } }
-@keyframes leave-hero { to { opacity: 0; translate: 0 50px; } }
-@keyframes hero-drift { to { translate: 0 22%; } }
+@keyframes leave-hero { to { translate: 0 90px; } }
 
 /* Dải kênh quảng cáo vừa hiện dần vừa mở rộng khi bấm, nên cần cả hai kiểu chuyển động. */
 @media (min-width: 1001px) {
@@ -54,4 +44,4 @@
 }
 }
 
-@media print { .skip, .mobile-bar, .panel:not(.is-open) .panel-body { display: none; } }
+@media print { .skip, .mobile-bar, .to-top, .hero-nav, .panel:not(.is-open) .panel-body { display: none; } }

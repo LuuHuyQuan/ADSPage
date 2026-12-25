@@ -3,9 +3,10 @@ import { Plus } from 'lucide-react';
 import { SIZES, srcSet } from './images.js';
 import { useLanguage } from './i18n.jsx';
 import { lines } from './lines.js';
+import { Head } from './Text.jsx';
 
 /** Các kênh nằm cạnh nhau, bấm kênh nào thì kênh đó mở rộng. Màn hình hẹp thì xếp dọc. */
-export default function Channels({ data }) {
+export default function Channels({ data, ask }) {
   const { t } = useLanguage();
   const [open, setOpen] = useState(0);
   if (!data.visible || !data.items.length) return null;
@@ -16,9 +17,9 @@ export default function Channels({ data }) {
     setTimeout(() => { if (window.innerWidth <= 1000 && button.getBoundingClientRect().top < 84) button.scrollIntoView(); }, 480);
   };
   return (
-    <section id="ads" className="section">
+    <section id="ads" className="section channels">
       <div className="wrap">
-        <div className="head" data-fx="head"><h2>{data.title}</h2><p>{data.description}</p></div>
+        <Head title={data.title} text={data.description} />
         <div className={many <= 5 ? 'panels is-row' : 'panels'} style={{ '--n': many }}>
           {data.items.map((c, i) => (
             <article key={i} data-fx="" style={{ '--i': Math.min(i, 5) }} className={`panel${i % 4 ? ' dark' : ''}${i === open ? ' is-open' : ''}`}>
@@ -33,7 +34,7 @@ export default function Channels({ data }) {
                     <p className="prose">{c.text}</p>
                     <ul className="points">{lines(c.points).map((p) => <li key={p}>{p}</li>)}</ul>
                     {c.goodFor && <p className="good-for"><strong>{t('Phù hợp với:')}</strong> {c.goodFor}</p>}
-                    <a className="link" href="#contact">{t('Hỏi về')} {c.title}</a>
+                    <a className="link" href={ask}>{t('Hỏi về')} {c.title}</a>
                   </div>
                   {c.image && <img src={c.image} srcSet={srcSet(c.image)} sizes={SIZES.card} alt="" loading="lazy" />}
                 </div>
