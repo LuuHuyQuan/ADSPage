@@ -2,6 +2,8 @@ import { use, useEffect, useId, useRef, useState } from 'react';
 import { ArrowDown, ArrowUp, ImagePlus, Plus, Trash2 } from 'lucide-react';
 import { api } from '../api.js';
 import { isTranslatable } from '../../shared/languages.js';
+import { badLinks } from '../site/article.js';
+import LinkTool from './LinkTool.jsx';
 import { UploadingContext } from './uploading.js';
 
 function ImageField({ value, onChange, labelId, onExpired }) {
@@ -118,6 +120,8 @@ function ListField({ field, value, onChange, onExpired, lang }) {
 
 function Field({ field, warning, used, value, onChange, onExpired, lang, original }) {
   const id = useId();
+  const area = useRef(null);
+  const broken = field.links ? badLinks(value) : [];
   if (field.type === 'list') return <ListField lang={lang} field={field} value={value} onChange={onChange} onExpired={onExpired} />;
   if (field.type === 'heading') return <div className="ad-heading"><h2>{field.label}</h2>{field.hint && <p className="ad-hint">{field.hint}</p>}</div>;
   if (field.type === 'toggle') {
@@ -132,7 +136,8 @@ function Field({ field, warning, used, value, onChange, onExpired, lang, origina
       {field.type === 'text' && <input id={id} value={value} aria-describedby={field.hint && `${id}-hint`} onChange={(e) => onChange(e.target.value)} />}
       {field.type === 'color' && <div className="ad-row"><input id={id} type="color" value={/^#[0-9a-f]{6}$/i.test(value) ? value : '#000000'} aria-describedby={field.hint && `${id}-hint`} onChange={(e) => onChange(e.target.value)} /><code>{value}</code></div>}
       {field.type === 'date' && <input id={id} type="date" value={value} onChange={(e) => onChange(e.target.value)} />}
-      {field.type === 'area' && <textarea id={id} rows={field.rows || 4} value={value} aria-describedby={field.hint && `${id}-hint`} onChange={(e) => onChange(e.target.value)} />}
+      {field.links && <LinkTool area={area} value={value} onChange={onChange} />}
+      {field.type === 'area' && <textarea ref={area} id={id} rows={field.rows || 4} value={value} aria-describedby={field.hint && `${id}-hint`} onChange={(e) => onChange(e.target.value)} />}
       {field.type === 'select' && (
         <div className="ad-row">
           <select id={id} value={value} onChange={(e) => onChange(e.target.value)}>
@@ -140,6 +145,7 @@ function Field({ field, warning, used, value, onChange, onExpired, lang, origina
           </select>
         </div>
       )}
+      {broken.length > 0 && <p className="ad-error" role="status">Liên kết chưa đúng địa chỉ: {broken.join(', ')}</p>}
       {warning && <p className="ad-error" role="status">{warning}</p>}
     </div>
   );

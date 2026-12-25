@@ -1,4 +1,4 @@
-// Bài viết mặc định. Cách soạn: "## " là tiêu đề, "- " gạch đầu dòng, "1. " đánh số, dòng trống tách đoạn, **chữ đậm**.
+// Bài viết mặc định. Cách soạn: "## " là tiêu đề, "- " gạch đầu dòng, "1. " đánh số, dòng trống tách đoạn, **chữ đậm**, [chữ](địa chỉ) là liên kết.
 const photo = (id) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=1400&q=75`;
 
 export const posts = [
@@ -24,7 +24,7 @@ Chụp màn hình những gì bạn thấy, kèm ngày giờ. Lưu cả đườn
 
 1. Mở hộp thư của email đã đăng ký Facebook. Nếu email đó cũng có dấu hiệu lạ, đổi mật khẩu email trước. Ai giữ email thì có thể đặt lại mật khẩu Facebook.
 2. Tìm thư báo thay đổi email. Facebook gửi thư này về địa chỉ cũ, trong đó có liên kết để hủy thay đổi. Kiểm tra kỹ tên miền người gửi trước khi bấm.
-3. Vào facebook.com/hacked và làm theo hướng dẫn. Facebook khuyên dùng thiết bị bạn từng đăng nhập trước đây.
+3. Vào [facebook.com/hacked](https://www.facebook.com/hacked) và làm theo hướng dẫn. Facebook khuyên dùng thiết bị bạn từng đăng nhập trước đây.
 4. Khi được yêu cầu xác nhận danh tính, chỉ gửi giấy tờ thật của chính bạn, chụp rõ nét.
 
 Nếu mã xác nhận không đến, xem thư mục thư rác và tin nhắn bị chặn. Đã xin mã nhiều lần thì nên đợi một ngày rồi thử lại.
@@ -49,7 +49,10 @@ Kẻ chiếm tài khoản hay nhắn tin vay tiền hoặc gửi liên kết cho
 
 Khi bạn đăng bài nhờ giúp, thường sẽ có người lạ vào nhận mở khóa. Không đưa mật khẩu hay mã OTP cho bất kỳ ai, kể cả người tự nhận là nhân viên Facebook. Cũng đừng tin lời hứa chắc chắn lấy lại được, vì người xét duyệt cuối cùng là Facebook.
 
-Nếu đã làm hết các bước mà vẫn chưa vào được, hãy giữ lại ảnh chụp thông báo và email liên quan. Bạn có thể gửi cho FagePage xem giúp, chúng tôi không cần mật khẩu của bạn.`,
+Nếu đã làm hết các bước mà vẫn chưa vào được, hãy giữ lại ảnh chụp thông báo và email liên quan. Bạn có thể gửi cho FagePage xem giúp, chúng tôi không cần mật khẩu của bạn.
+
+Đọc thêm: [Bật xác thực 2 yếu tố cho Facebook, Instagram và TikTok](/bai-viet/bat-xac-thuc-2-yeu-to-cho-facebook-instagram-va-tiktok)
+Dịch vụ liên quan: [Mở khóa tài khoản](/dich-vu/mo-khoa-tai-khoan)`,
   },
   {
     slug: '', date: '2026-12-25', image: photo('1593733925160-6f78dc0be8b6'),
@@ -75,8 +78,8 @@ Chỉ cần một dấu hiệu là đủ để dừng lại. Tin nhắn viết �
 
 1. **Hộp thư hỗ trợ.** Bấm ảnh đại diện, chọn Trợ giúp và hỗ trợ, rồi chọn Hộp thư hỗ trợ. Muốn xem phần của Trang, bạn cần đăng nhập với vai trò quản trị.
 2. **Trạng thái trang cá nhân.** Mở trang cá nhân, bấm dấu ba chấm dưới tên rồi chọn mục này. Ở đây có cả tình trạng của Trang và nhóm bạn quản lý.
-3. **Email gần đây.** Vào Cài đặt, Trung tâm tài khoản, Mật khẩu và bảo mật, rồi chọn Email gần đây. Ở đây có các email bảo mật Facebook đã gửi trong một năm qua, còn email loại khác chỉ hiện trong hai ngày. Bạn cũng có thể mở thẳng facebook.com/recent_emails/security.
-4. **Trang hỗ trợ doanh nghiệp của Meta.** Nếu bạn chạy quảng cáo, mở facebook.com/accountquality để xem tài khoản quảng cáo và Trang có đang bị hạn chế không.
+3. **Email gần đây.** Vào Cài đặt, Trung tâm tài khoản, Mật khẩu và bảo mật, rồi chọn Email gần đây. Ở đây có các email bảo mật Facebook đã gửi trong một năm qua, còn email loại khác chỉ hiện trong hai ngày. Bạn cũng có thể mở thẳng [facebook.com/recent_emails/security](https://www.facebook.com/recent_emails/security).
+4. **Trang hỗ trợ doanh nghiệp của Meta.** Nếu bạn chạy quảng cáo, mở [facebook.com/accountquality](https://www.facebook.com/accountquality) để xem tài khoản quảng cáo và Trang có đang bị hạn chế không.
 
 Với email, hãy nhìn phần sau dấu @. Meta cho biết thư của họ chỉ đến từ fb.com, facebook.com, facebookmail.com, instagram.com, meta.com, metamail.com và các tên miền con của những địa chỉ này. Facebook cũng không hỏi mật khẩu qua email.
 
@@ -93,12 +96,15 @@ Chỉ mở liên kết mà chưa nhập gì thì đóng trang lại và không t
 1. Đổi mật khẩu Facebook, và đổi cả những nơi dùng chung mật khẩu đó.
 2. Đăng xuất các thiết bị lạ trong mục Nơi bạn đăng nhập.
 3. Kiểm tra người có quyền truy cập Trang và tài khoản quảng cáo.
-4. Không vào được nữa thì mở facebook.com/hacked.
+4. Không vào được nữa thì mở [facebook.com/hacked](https://www.facebook.com/hacked).
 5. Đã nhập thông tin thẻ thì gọi ngân hàng để khóa thẻ.
 
 Nếu đã tải và mở tệp lạ, hãy ngắt máy đó khỏi mạng, quét virus, và đổi mật khẩu từ một máy khác.
 
-Trang có nhiều người quản lý thì nên gửi bài này cho cả nhóm. Chỉ một người bấm nhầm là cả Trang gặp rủi ro, nên hãy thống nhất với nhau: thấy thông báo vi phạm thì tự mở Facebook kiểm tra trước, không bấm liên kết.`,
+Trang có nhiều người quản lý thì nên gửi bài này cho cả nhóm. Chỉ một người bấm nhầm là cả Trang gặp rủi ro, nên hãy thống nhất với nhau: thấy thông báo vi phạm thì tự mở Facebook kiểm tra trước, không bấm liên kết.
+
+Đọc thêm: [Bật xác thực 2 yếu tố cho Facebook, Instagram và TikTok](/bai-viet/bat-xac-thuc-2-yeu-to-cho-facebook-instagram-va-tiktok)
+Dịch vụ liên quan: [Xử lý tài khoản giả mạo](/dich-vu/xu-ly-tai-khoan-gia-mao)`,
   },
   {
     slug: '', date: '2026-12-25', image: photo('1587337657836-5084db88308c'),
@@ -119,7 +125,7 @@ Sau đó chọn người trực tin nhắn. Viết sẵn câu trả lời cho nh
 
 ## Tài khoản quảng cáo và thanh toán
 
-Meta có trang quản lý tài sản doanh nghiệp, tiếng Anh là Business portfolio, trước đây quen gọi là Business Manager. Nó gom trang Facebook, tài khoản Instagram và tài khoản quảng cáo về một chỗ. Bạn tạo và quản lý trong Meta Business Suite tại business.facebook.com.
+Meta có trang quản lý tài sản doanh nghiệp, tiếng Anh là Business portfolio, trước đây quen gọi là Business Manager. Nó gom trang Facebook, tài khoản Instagram và tài khoản quảng cáo về một chỗ. Bạn tạo và quản lý trong Meta Business Suite tại [business.facebook.com](https://business.facebook.com).
 
 1. Để chủ cửa hàng tự tạo và giữ toàn quyền. Đừng để người chạy thuê đứng tên thay bạn.
 2. Thêm trang của bạn vào. Mỗi trang chỉ thuộc về một doanh nghiệp, nên nếu trang đang nằm ở chỗ người khác, hãy giải quyết việc đó trước.
@@ -149,7 +155,10 @@ Không có một con số đúng cho mọi cửa hàng. Bạn có thể tự tí
 2. Trong khoản lãi đó, bạn chấp nhận chi tối đa bao nhiêu để có một khách mới?
 3. Khoản nào bạn có thể mất hết mà cửa hàng vẫn hoạt động bình thường? Đó là mức trần cho lần thử đầu.
 
-Meta khuyên cho quảng cáo chạy ít nhất 7 ngày để hệ thống có thời gian học. Vì vậy hãy chia khoản thử cho đủ số ngày, và hạn chế sửa liên tục. Hết đợt, so tiền đã chi với số đơn trong bảng ghi của bạn rồi quyết định chạy tiếp, đổi nội dung hay dừng.`,
+Meta khuyên cho quảng cáo chạy ít nhất 7 ngày để hệ thống có thời gian học. Vì vậy hãy chia khoản thử cho đủ số ngày, và hạn chế sửa liên tục. Hết đợt, so tiền đã chi với số đơn trong bảng ghi của bạn rồi quyết định chạy tiếp, đổi nội dung hay dừng.
+
+Đọc thêm: [Tài khoản quảng cáo Facebook bị hạn chế: lý do và cách gửi xem xét](/bai-viet/tai-khoan-quang-cao-facebook-bi-han-che-ly-do-va-cach-gui-xem-xet)
+Dịch vụ liên quan: [Quảng cáo Facebook](/dich-vu/quang-cao-facebook)`,
   },
   {
     slug: '', date: '2026-12-25', image: photo('1717390758666-97dc77ef7a8c'),
@@ -199,7 +208,10 @@ Không phải trường hợp nào cũng cần giấy tờ. Chỉ gửi khi Face
 - Không chỉnh sửa ảnh bằng phần mềm. Muốn che thông tin không cần thiết thì che trên giấy trước khi chụp.
 - Giấy tờ giả hoặc mượn của người khác chỉ làm mọi chuyện khó hơn.
 
-Sau khi gửi, theo dõi email đã đăng ký và đừng gửi lặp lại nhiều lần. Nếu đọc thông báo mà vẫn chưa rõ mình ở trường hợp nào, bạn có thể gửi ảnh chụp cho FagePage xem giúp.`,
+Sau khi gửi, theo dõi email đã đăng ký và đừng gửi lặp lại nhiều lần. Nếu đọc thông báo mà vẫn chưa rõ mình ở trường hợp nào, bạn có thể gửi ảnh chụp cho FagePage xem giúp.
+
+Đọc thêm: [Facebook bị hack: những việc cần làm trong giờ đầu tiên](/bai-viet/facebook-bi-hack-nhung-viec-can-lam-trong-gio-dau-tien)
+Dịch vụ liên quan: [Mở khóa tài khoản](/dich-vu/mo-khoa-tai-khoan)`,
   },
   {
     slug: '', date: '2026-12-25', image: photo('1584433144859-1fc3ab64a957'),
@@ -250,7 +262,10 @@ Hãy chép mã ra giấy và cất cùng giấy tờ quan trọng, hoặc lưu t
 
 Trước khi đổi điện thoại hoặc bỏ số cũ, hãy chuyển ứng dụng xác thực sang máy mới, cập nhật số điện thoại và đăng nhập thử. Khi mọi thứ đã chạy tốt thì mới xóa máy cũ.
 
-Cuối cùng, mã đăng nhập và mã khôi phục chỉ dành cho bạn. Nếu có người gọi hoặc nhắn xin mã, dù họ tự nhận là nhân viên nền tảng hay bên dịch vụ, hãy từ chối.`,
+Cuối cùng, mã đăng nhập và mã khôi phục chỉ dành cho bạn. Nếu có người gọi hoặc nhắn xin mã, dù họ tự nhận là nhân viên nền tảng hay bên dịch vụ, hãy từ chối.
+
+Đọc thêm: [Nhận ra tin nhắn giả danh Meta báo vi phạm bản quyền](/bai-viet/nhan-ra-tin-nhan-gia-danh-meta-bao-vi-pham-ban-quyen)
+Dịch vụ liên quan: [Mở khóa tài khoản](/dich-vu/mo-khoa-tai-khoan)`,
   },
   {
     slug: '', date: '2026-12-25', image: photo('1753162661640-f52723dde6a6'),
@@ -304,7 +319,10 @@ Khi quảng cáo đã chạy, xem trong TikTok Ads Manager:
 
 ## Âm nhạc và người trong video
 
-Doanh nghiệp không được dùng kho nhạc chung của TikTok cho mục đích thương mại. Hãy chọn nhạc trong Thư viện nhạc thương mại, tiếng Anh là Commercial Music Library, hoặc dùng tiếng thật tại cửa hàng. Hỏi ý khách và nhân viên trước khi quay rõ mặt họ. Đừng tải video của người khác về dùng lại khi chưa được phép.`,
+Doanh nghiệp không được dùng kho nhạc chung của TikTok cho mục đích thương mại. Hãy chọn nhạc trong Thư viện nhạc thương mại, tiếng Anh là Commercial Music Library, hoặc dùng tiếng thật tại cửa hàng. Hỏi ý khách và nhân viên trước khi quay rõ mặt họ. Đừng tải video của người khác về dùng lại khi chưa được phép.
+
+Đọc thêm: [Cửa hàng cần chuẩn bị gì trước lần đầu chạy quảng cáo Facebook](/bai-viet/cua-hang-can-chuan-bi-gi-truoc-lan-dau-chay-quang-cao-facebook)
+Dịch vụ liên quan: [Quảng cáo TikTok](/dich-vu/quang-cao-tiktok)`,
   },
   {
     slug: '', date: '2026-12-25', image: photo('1638687110777-b3fcdf2f9c57'),
@@ -325,7 +343,7 @@ Hãy chụp lại màn hình thông báo và ghi ngày giờ. Nếu không đăn
 
 1. Mở hộp thư email đã đăng ký và tìm thư từ security@mail.instagram.com. Nếu thư báo địa chỉ email vừa bị đổi, hãy bấm mục bảo mật tài khoản trong thư (tiếng Anh là Secure my account). Bạn có thể hoàn tác được thay đổi đó.
 2. Nếu không hoàn tác được, vào màn hình đăng nhập, chọn quên mật khẩu rồi nhập tên người dùng, email hoặc số điện thoại để nhận liên kết đăng nhập.
-3. Nếu email và số điện thoại đều không còn dùng được, mở instagram.com/hacked và làm theo hướng dẫn. Nên làm trên điện thoại bạn vẫn hay dùng.
+3. Nếu email và số điện thoại đều không còn dùng được, mở [instagram.com/hacked](https://www.instagram.com/hacked) và làm theo hướng dẫn. Nên làm trên điện thoại bạn vẫn hay dùng.
 4. Khi được hỏi, nhập một địa chỉ email mà chỉ mình bạn truy cập được. Instagram sẽ gửi các bước tiếp theo về đó.
 5. Xác minh bạn là chủ tài khoản. Nếu tài khoản có ảnh của bạn, Instagram có thể yêu cầu bạn quay video selfie, trong đó bạn xoay đầu theo nhiều hướng. Nếu không có ảnh, họ có thể hỏi email hoặc số điện thoại lúc đăng ký và loại thiết bị bạn đã dùng.
 
@@ -351,7 +369,10 @@ Chỉ gửi giấy tờ thật của chính bạn, và chỉ gửi trong biểu 
 - Thu hồi quyền của ứng dụng bên thứ ba mà bạn không còn dùng.
 - Nếu tài khoản có chạy quảng cáo, xem lại chi tiêu và người có quyền quản lý.
 
-Trong lúc chờ, bạn có thể nhận tin nhắn từ người tự xưng là nhân viên Instagram. Đừng đưa mật khẩu hay mã đăng nhập cho bất kỳ ai, kể cả người nói sẽ mở khóa giúp bạn.`,
+Trong lúc chờ, bạn có thể nhận tin nhắn từ người tự xưng là nhân viên Instagram. Đừng đưa mật khẩu hay mã đăng nhập cho bất kỳ ai, kể cả người nói sẽ mở khóa giúp bạn.
+
+Đọc thêm: [Bật xác thực 2 yếu tố cho Facebook, Instagram và TikTok](/bai-viet/bat-xac-thuc-2-yeu-to-cho-facebook-instagram-va-tiktok)
+Dịch vụ liên quan: [Mở khóa Instagram](/dich-vu/mo-khoa-instagram)`,
   },
   {
     slug: '', date: '2026-12-25', image: photo('1758598497429-6eb3895d5bfa'),
@@ -364,7 +385,7 @@ Trong lúc chờ, bạn có thể nhận tin nhắn từ người tự xưng là
 
 Hạn chế có thể nằm ở tài khoản quảng cáo, ở trang Facebook, ở tài khoản doanh nghiệp hoặc ở chính tài khoản cá nhân của bạn. Mỗi nơi có thông báo riêng.
 
-Mở facebook.com/accountquality, nơi Meta cho xem tình trạng tài khoản. Tùy trang, Meta gọi mục này là Business Support Home hoặc Account Quality. Chọn doanh nghiệp, chọn tài khoản đang gặp vấn đề, rồi đọc phần lý do và phần việc bạn có thể làm. Chụp lại màn hình trước khi bấm bất cứ nút nào.
+Mở [facebook.com/accountquality](https://www.facebook.com/accountquality), nơi Meta cho xem tình trạng tài khoản. Tùy trang, Meta gọi mục này là Business Support Home hoặc Account Quality. Chọn doanh nghiệp, chọn tài khoản đang gặp vấn đề, rồi đọc phần lý do và phần việc bạn có thể làm. Chụp lại màn hình trước khi bấm bất cứ nút nào.
 
 Cũng cần phân biệt với hai trường hợp nhẹ hơn:
 
@@ -385,7 +406,7 @@ Meta xem cả hình ảnh, video, chữ viết, đối tượng nhắm tới và
 ## Việc cần làm trước khi gửi
 
 1. Nếu nghi bị xâm nhập, đổi mật khẩu, bật xác thực hai lớp và gỡ người lạ khỏi danh sách quản lý. Kiểm tra xem có chiến dịch nào không phải của bạn.
-2. Mở lại các quảng cáo từng bị từ chối. Đối chiếu từng cái với Tiêu chuẩn quảng cáo tại transparency.meta.com.
+2. Mở lại các quảng cáo từng bị từ chối. Đối chiếu từng cái với Tiêu chuẩn quảng cáo tại [transparency.meta.com](https://transparency.meta.com).
 3. Sửa trang đích. Bỏ lời hứa chắc chắn về kết quả, ghi rõ giá, thông tin liên hệ và chính sách đổi trả.
 4. Kiểm tra tên doanh nghiệp, địa chỉ và thông tin thanh toán có khớp với thực tế không.
 5. Nếu Meta yêu cầu xác minh danh tính hoặc doanh nghiệp, chỉ dùng giấy tờ thật và còn hạn của chính bạn.
@@ -402,7 +423,10 @@ Meta cho biết việc xem xét thường xong trong 48 giờ, nhưng có thể 
 
 Đừng mua hay thuê tài khoản quảng cáo, và đừng lập tài khoản mới để chạy tiếp. Việc đó có thể bị xem là né tránh xử lý và ảnh hưởng tới cả trang của bạn. Hãy đăng bài bình thường nếu trang vẫn hoạt động, trả lời khách cũ và chuẩn bị mẫu quảng cáo mới đúng quy định.
 
-Ai tự xưng là nhân viên Meta rồi nhắn tin xin mật khẩu hoặc mã đăng nhập đều là lừa đảo. Đừng đưa, dù họ có biết tên tài khoản của bạn.`,
+Ai tự xưng là nhân viên Meta rồi nhắn tin xin mật khẩu hoặc mã đăng nhập đều là lừa đảo. Đừng đưa, dù họ có biết tên tài khoản của bạn.
+
+Đọc thêm: [Cửa hàng cần chuẩn bị gì trước lần đầu chạy quảng cáo Facebook](/bai-viet/cua-hang-can-chuan-bi-gi-truoc-lan-dau-chay-quang-cao-facebook)
+Dịch vụ liên quan: [Quảng cáo Facebook](/dich-vu/quang-cao-facebook)`,
   },
 ];
 
@@ -429,7 +453,7 @@ Take screenshots of what you see, with the date and time. Save the links to your
 
 1. Open the inbox of the email address registered with Facebook. If that email also looks tampered with, change its password first. Whoever controls the email can reset the Facebook password.
 2. Look for a message about an email change. Facebook sends it to the old address, with a link to reverse the change. Check the sender's domain carefully before you click.
-3. Go to facebook.com/hacked and follow the instructions. Facebook advises using a device you have logged in on before.
+3. Go to [facebook.com/hacked](https://www.facebook.com/hacked) and follow the instructions. Facebook advises using a device you have logged in on before.
 4. If you are asked to confirm your identity, only send your own genuine documents, photographed clearly.
 
 If a code does not arrive, check your spam folder and blocked messages. If you have already asked for several codes, wait a day before trying again.
@@ -454,7 +478,10 @@ People who take over accounts often message the victim's friends to borrow money
 
 Once you post asking for help, strangers will often offer to unlock the account. Do not give your password or an OTP to anyone, even someone who says they work for Facebook. Be wary of any promise of certain recovery too, because Facebook makes the final decision.
 
-If you have done all of this and still cannot get in, keep your screenshots and the related emails. You can send them to FagePage for a look, and we do not need your password.`,
+If you have done all of this and still cannot get in, keep your screenshots and the related emails. You can send them to FagePage for a look, and we do not need your password.
+
+Read next: [Turn on two-factor login for Facebook, Instagram and TikTok](/bai-viet/bat-xac-thuc-2-yeu-to-cho-facebook-instagram-va-tiktok)
+Related service: [Account recovery](/dich-vu/mo-khoa-tai-khoan)`,
   },
   {
     category: `Security`,
@@ -479,8 +506,8 @@ Do not click the link in the message. Open the Facebook app yourself, or type fa
 
 1. **Support Inbox.** Click your profile picture, choose Help & support, then Support Inbox. To see messages for a Page, you need to be logged in as its admin.
 2. **Account Status.** Open your profile, click the three dots below your name and choose the status option. It also covers Pages and groups you manage.
-3. **Recent emails.** Go to Settings, Accounts Center, Password and security, then Recent emails. It lists security emails Facebook sent in the past year, while other emails only show for two days. You can also open facebook.com/recent_emails/security directly.
-4. **Meta Business Support Home.** If you run ads, open facebook.com/accountquality to see whether your ad account or Page is restricted.
+3. **Recent emails.** Go to Settings, Accounts Center, Password and security, then Recent emails. It lists security emails Facebook sent in the past year, while other emails only show for two days. You can also open [facebook.com/recent_emails/security](https://www.facebook.com/recent_emails/security) directly.
+4. **Meta Business Support Home.** If you run ads, open [facebook.com/accountquality](https://www.facebook.com/accountquality) to see whether your ad account or Page is restricted.
 
 For emails, look at the part after the @ sign. Meta says its emails only come from fb.com, facebook.com, facebookmail.com, instagram.com, meta.com, metamail.com and subdomains of these. Facebook also never asks for your password by email.
 
@@ -497,12 +524,15 @@ If you only opened the link, close the page and do not download anything. If you
 1. Change your Facebook password, and change it anywhere else you use the same one.
 2. Log out unknown devices under Where you're logged in.
 3. Check who has access to your Page and ad account.
-4. If you can no longer get in, go to facebook.com/hacked.
+4. If you can no longer get in, go to [facebook.com/hacked](https://www.facebook.com/hacked).
 5. If you entered card details, call your bank and have the card blocked.
 
 If you downloaded and opened a strange file, disconnect that computer from the internet, run a virus scan and change your passwords from another device.
 
-If several people manage your Page, share this with all of them. One wrong click puts the whole Page at risk, so agree on one habit: open Facebook yourself and check there first, without clicking the link.`,
+If several people manage your Page, share this with all of them. One wrong click puts the whole Page at risk, so agree on one habit: open Facebook yourself and check there first, without clicking the link.
+
+Read next: [Turn on two-factor login for Facebook, Instagram and TikTok](/bai-viet/bat-xac-thuc-2-yeu-to-cho-facebook-instagram-va-tiktok)
+Related service: [Impersonation reports](/dich-vu/xu-ly-tai-khoan-gia-mao)`,
   },
   {
     category: `Advertising`,
@@ -522,7 +552,7 @@ Then decide who answers messages. Prepare replies to the usual questions about p
 
 ## Ad account and payment
 
-Meta has something called a business portfolio, which many people still know as Business Manager. It keeps your Facebook Page, Instagram account and ad account in one place. You create and manage it in Meta Business Suite at business.facebook.com.
+Meta has something called a business portfolio, which many people still know as Business Manager. It keeps your Facebook Page, Instagram account and ad account in one place. You create and manage it in Meta Business Suite at [business.facebook.com](https://business.facebook.com).
 
 1. The shop owner should create it and keep full control. Don’t let a hired advertiser hold it in their name for you.
 2. Add your Page. A Page can belong to only one business, so if yours sits in someone else’s portfolio, sort that out first.
@@ -552,7 +582,10 @@ No single figure is right for every shop. You can work out your own in this orde
 2. Out of that profit, what is the most you would pay to gain one new customer?
 3. How much could you lose completely while the shop carries on as normal? That is the ceiling for your first test.
 
-Meta suggests running ads for at least 7 days so the system has time to learn. Spread your test money over enough days, and try not to keep changing things. At the end, compare what you spent with the orders in your own records, then decide whether to continue, change the content or stop.`,
+Meta suggests running ads for at least 7 days so the system has time to learn. Spread your test money over enough days, and try not to keep changing things. At the end, compare what you spent with the orders in your own records, then decide whether to continue, change the content or stop.
+
+Read next: [Facebook ad account restricted: why, and how to request a review](/bai-viet/tai-khoan-quang-cao-facebook-bi-han-che-ly-do-va-cach-gui-xem-xet)
+Related service: [Facebook ads](/dich-vu/quang-cao-facebook)`,
   },
   {
     category: `Account recovery`,
@@ -601,7 +634,10 @@ Not every case needs documents. Send them only when Facebook asks, and only the 
 - Do not edit the photo with software. To hide details Facebook does not need, cover them on the document before you take the picture.
 - Fake or borrowed documents only make things harder.
 
-After sending, watch the email address registered with the account and do not submit the same thing over and over. If you have read the notice and still cannot tell which case is yours, you can send FagePage a screenshot and we will take a look.`,
+After sending, watch the email address registered with the account and do not submit the same thing over and over. If you have read the notice and still cannot tell which case is yours, you can send FagePage a screenshot and we will take a look.
+
+Read next: [Facebook hacked: what to do in the first hour](/bai-viet/facebook-bi-hack-nhung-viec-can-lam-trong-gio-dau-tien)
+Related service: [Account recovery](/dich-vu/mo-khoa-tai-khoan)`,
   },
   {
     category: `Security`,
@@ -651,7 +687,10 @@ Write the codes on paper and keep them with your important documents, or store t
 
 Before you change phones or give up an old number, move the authenticator app to the new phone, update your number and try logging in. Only wipe the old phone once everything works.
 
-Finally, login codes and recovery codes are for you alone. If someone calls or messages to ask for one, say no, even if they claim to work for the platform or a service company.`,
+Finally, login codes and recovery codes are for you alone. If someone calls or messages to ask for one, say no, even if they claim to work for the platform or a service company.
+
+Read next: [How to spot fake Meta copyright and violation messages](/bai-viet/nhan-ra-tin-nhan-gia-danh-meta-bao-vi-pham-ban-quyen)
+Related service: [Account recovery](/dich-vu/mo-khoa-tai-khoan)`,
   },
   {
     category: `Advertising`,
@@ -704,7 +743,10 @@ Once the ads are running, look at these in TikTok Ads Manager:
 
 ## Music and the people in your video
 
-Businesses can’t use TikTok’s general music library for commercial purposes. Choose a track from the Commercial Music Library, or use the real sounds of your shop. Ask customers and staff before you film their faces. Don’t download and reuse other people’s videos without permission.`,
+Businesses can’t use TikTok’s general music library for commercial purposes. Choose a track from the Commercial Music Library, or use the real sounds of your shop. Ask customers and staff before you film their faces. Don’t download and reuse other people’s videos without permission.
+
+Read next: [What a shop should prepare before its first Facebook ads](/bai-viet/cua-hang-can-chuan-bi-gi-truoc-lan-dau-chay-quang-cao-facebook)
+Related service: [TikTok ads](/dich-vu/quang-cao-tiktok)`,
   },
   {
     category: `Account recovery`,
@@ -724,7 +766,7 @@ Take a screenshot of the notice and write down the date and time. If you can’t
 
 1. Open the inbox of your registered email and look for a message from security@mail.instagram.com. If it says your email address was changed, choose “Secure my account” in that message. You may be able to undo the change.
 2. If you can’t undo it, go to the login screen, choose the forgotten password option and enter your username, email or phone number to get a login link.
-3. If you no longer have access to the email or the phone number, open instagram.com/hacked and follow the instructions. It is best to do this on the phone you normally use.
+3. If you no longer have access to the email or the phone number, open [instagram.com/hacked](https://www.instagram.com/hacked) and follow the instructions. It is best to do this on the phone you normally use.
 4. When asked, enter an email address that only you can open. Instagram sends the next steps there.
 5. Confirm that you own the account. If it has photos of you, Instagram may ask for a video selfie in which you turn your head in different directions. If it doesn’t, they may ask for the email or phone number you signed up with and the type of device you used.
 
@@ -750,7 +792,10 @@ Only send your own genuine documents, and only through Instagram’s form. Send 
 - Remove access for third-party apps you no longer use.
 - If the account runs ads, look over the spending and the list of people who can manage it.
 
-While you wait, you may get messages from people claiming to work for Instagram. Don’t give your password or login code to anyone, including someone who says they will unlock the account for you.`,
+While you wait, you may get messages from people claiming to work for Instagram. Don’t give your password or login code to anyone, including someone who says they will unlock the account for you.
+
+Read next: [Turn on two-factor login for Facebook, Instagram and TikTok](/bai-viet/bat-xac-thuc-2-yeu-to-cho-facebook-instagram-va-tiktok)
+Related service: [Instagram recovery](/dich-vu/mo-khoa-instagram)`,
   },
   {
     category: `Advertising`,
@@ -762,7 +807,7 @@ While you wait, you may get messages from people claiming to work for Instagram.
 
 The restriction may be on the ad account, the Facebook Page, the business account or your own personal account. Each has its own notice.
 
-Open facebook.com/accountquality, where Meta shows the state of your accounts. Depending on the page, Meta calls this area Business Support Home or Account Quality. Choose the business, choose the account with the problem, then read the reason and the section on what you can do. Take a screenshot before you press anything.
+Open [facebook.com/accountquality](https://www.facebook.com/accountquality), where Meta shows the state of your accounts. Depending on the page, Meta calls this area Business Support Home or Account Quality. Choose the business, choose the account with the problem, then read the reason and the section on what you can do. Take a screenshot before you press anything.
 
 Two milder problems can look similar:
 
@@ -783,7 +828,7 @@ Meta looks at images, video, text, targeting and the page the ad leads to. A car
 ## Before you send the request
 
 1. If you suspect a break-in, change your password, turn on two-factor authentication and remove strangers from the list of people with access. Check for campaigns that aren’t yours.
-2. Go back through your rejected ads. Compare each one with the Advertising Standards at transparency.meta.com.
+2. Go back through your rejected ads. Compare each one with the Advertising Standards at [transparency.meta.com](https://transparency.meta.com).
 3. Fix the landing page. Remove promises of certain results, and state the price, contact details and returns policy.
 4. Check that the business name, address and payment details match reality.
 5. If Meta asks you to verify your identity or business, use only your own genuine documents that are still valid.
@@ -800,6 +845,9 @@ Meta says reviews are usually finished within 48 hours, though some take longer.
 
 Don’t buy or rent an ad account, and don’t open a new one to carry on advertising. That can be treated as avoiding enforcement and may affect your Page as well. If the Page still works, post as usual, reply to existing customers and prepare new ads that follow the rules.
 
-Anyone who claims to work for Meta and messages you asking for a password or login code is a scammer. Don’t share it, even if they know the name of your account.`,
+Anyone who claims to work for Meta and messages you asking for a password or login code is a scammer. Don’t share it, even if they know the name of your account.
+
+Read next: [What a shop should prepare before its first Facebook ads](/bai-viet/cua-hang-can-chuan-bi-gi-truoc-lan-dau-chay-quang-cao-facebook)
+Related service: [Facebook ads](/dich-vu/quang-cao-facebook)`,
   },
 ];

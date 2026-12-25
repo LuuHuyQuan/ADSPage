@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import Blocks from '../Blocks.jsx';
 import { Help } from '../Footer.jsx';
-import { minutesOf, parseArticle } from '../article.js';
+import { minutesOf, parseArticle, plainOf, splitLinks } from '../article.js';
 import { useLanguage } from '../i18n.jsx';
 import { srcSet } from '../images.js';
+import { hrefOf, newTab } from '../links.js';
 import PageHero from '../PageHero.jsx';
 import { PostCards, PostDate } from '../Posts.jsx';
 import { Head } from '../Text.jsx';
@@ -29,16 +30,32 @@ export default function BlogPage({ content }) {
   );
 }
 
-const inline = (text) => {
+const bold = (text) => {
   const parts = text.split('**');
   return parts.length % 2 ? parts.map((part, i) => (i % 2 ? <strong key={i}>{part}</strong> : part)) : text;
 };
 
-function Block({ block }) {
-  if (block.type === 'h2') return <h2 id={block.id}>{inline(block.text)}</h2>;
-  if (block.type === 'p') return <p>{block.lines.map((l, i) => <span key={i}>{i > 0 && <br />}{inline(l)}</span>)}</p>;
+/** Một dòng chữ trong bài. Liên kết đến trang đang ẩn thì chỉ còn chữ. */
+function Line({ text, content }) {
+  const { to } = useLanguage();
+  const links = [];
+  // Giữ chỗ cho liên kết trước khi tách chữ đậm, để "**xem [bài này](...) trước**" vẫn đậm cả câu.
+  const marked = splitLinks(text).map((part) => (part.url ? `\uE000${links.push(part) - 1}\uE001` : part.text)).join('');
+  const put = (words) => words.split(/\uE000(\d+)\uE001/).map((word, i) => {
+    if (i % 2 === 0 || !links[word]) return word;
+    const { text: label, url } = links[word];
+    const href = hrefOf(url, content, to);
+    return href ? <a key={i} href={href} {...newTab(href)}>{bold(label)}</a> : <span key={i}>{bold(label)}</span>;
+  });
+  const parts = marked.split('**');
+  return parts.length % 2 ? parts.map((part, i) => (i % 2 ? <strong key={i}>{put(part)}</strong> : <span key={i}>{put(part)}</span>)) : put(marked);
+}
+
+function Block({ block, content }) {
+  if (block.type === 'h2') return <h2 id={block.id}><Line text={block.text} content={content} /></h2>;
+  if (block.type === 'p') return <p>{block.lines.map((l, i) => <span key={i}>{i > 0 && <br />}<Line text={l} content={content} /></span>)}</p>;
   const List = block.type;
-  return <List start={block.start}>{block.lines.map((l, i) => <li key={i}>{inline(l)}</li>)}</List>;
+  return <List start={block.start}>{block.lines.map((l, i) => <li key={i}><Line text={l} content={content} /></li>)}</List>;
 }
 
 export function Post({ content, item }) {
@@ -54,10 +71,10 @@ export function Post({ content, item }) {
       <div className="wrap article-grid">
         <article className="article">
           {item.image && <img className="article-photo" src={item.image} srcSet={srcSet(item.image)} sizes="(max-width: 900px) 100vw, 780px" alt="" />}
-          {blocks.map((b, i) => <Block key={i} block={b} />)}
+          {blocks.map((b, i) => <Block key={i} block={b} content={content} />)}
         </article>
         <aside>
-          {headings.length > 1 && <nav className="toc" aria-label={t('Trong bài này')}><h2>{t('Trong bài này')}</h2><ol>{headings.map((h) => <li key={h.id}><a href={`#${h.id}`}>{h.text.replace(/\*\*/g, '')}</a></li>)}</ol></nav>}
+          {headings.length > 1 && <nav className="toc" aria-label={t('Trong bài này')}><h2>{t('Trong bài này')}</h2><ol>{headings.map((h) => <li key={h.id}><a href={`#${h.id}`}>{plainOf(h.text)}</a></li>)}</ol></nav>}
           <Help content={content} className="help dark" />
         </aside>
       </div>

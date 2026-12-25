@@ -439,6 +439,8 @@ details[open]::details-content { height: auto; opacity: 1; }
 .article > h2:first-child { margin-top: 0; }
 .article p + p, .article :is(ul, ol) { margin-top: 1rem; }
 .article :is(ul, ol) + p { margin-top: 1rem; }
+.article a { color: var(--blue); text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; overflow-wrap: anywhere; }
+.article a:hover { color: var(--blue-deep); text-decoration-thickness: 2px; }
 .article strong { color: var(--ink); font-weight: 600; }
 .article :is(ul, ol) { display: grid; gap: .5rem; padding-left: 1.4rem; }
 .article ul { list-style: disc; }

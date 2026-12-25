@@ -15,14 +15,21 @@ export const has = (part) => part.visible && part.items.length > 0;
 const PAGE_NAMES = { home: 'Trang chủ', about: 'Giới thiệu', services: 'Dịch vụ', blog: 'Bài viết', contact: 'Liên hệ', policy: 'Chính sách' };
 export const newTab = (href) => (/^https?:/i.test(href) ? { target: '_blank', rel: 'noreferrer' } : {});
 
+const shown = (content, page, slug) => PAGE_NAMES[page] && (!['services', 'blog', 'policy'].includes(page) || has(content[page])) && (!slug || content[page].items.some((item) => item.slug === slug));
+
+/** Địa chỉ chủ trang gõ -> địa chỉ dùng được, đúng ngôn ngữ đang xem. Trang đang ẩn hoặc địa chỉ sai thì trả về rỗng. */
+export function hrefOf(url, content, to) {
+  const link = readLink(url);
+  if (!link || (link.page && !shown(content, link.page, link.slug))) return '';
+  return link.href || to(link.page, link.slug) + link.rest;
+}
+
 /** Các mục của menu hoặc chân trang do chủ trang xếp. Bỏ trang đang ẩn và liên kết chưa điền đúng. */
 export function menuLinks(items, content, { t, to }) {
-  const shown = (page, slug) => PAGE_NAMES[page] && (!['services', 'blog', 'policy'].includes(page) || has(content[page])) && (!slug || content[page].items.some((item) => item.slug === slug));
   return items.map(({ page, label, url }) => {
-    if (page !== 'link') return shown(page) && { page, label: label.trim() || t(PAGE_NAMES[page]), href: to(page) };
-    const link = readLink(url);
-    if (!link || !label.trim() || (link.page && !shown(link.page, link.slug))) return null;
-    return { page, label, href: link.href || to(link.page, link.slug) + link.rest };
+    if (page !== 'link') return shown(content, page) && { page, label: label.trim() || t(PAGE_NAMES[page]), href: to(page) };
+    const href = label.trim() && hrefOf(url, content, to);
+    return href && { page, label, href };
   }).filter(Boolean);
 }
 

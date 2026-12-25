@@ -4,6 +4,7 @@ import { api } from '../api.js';
 import { isTranslatable } from '../../shared/languages.js';
 import Fields from './Fields.jsx';
 import { SECTIONS } from './schema.js';
+import { PagesContext, pagesOf } from './pages.js';
 import { UploadingContext } from './uploading.js';
 import './admin.css';
 
@@ -223,9 +224,9 @@ export default function Admin() {
             {section.search && <div className="ad-field"><label htmlFor="loc">Tìm câu cần sửa</label><input id="loc" type="search" value={query.text} aria-describedby="loc-hint" onChange={(e) => find(e.target.value)} placeholder="Gõ chữ bạn thấy trên trang" /><p className="ad-hint" id="loc-hint">{lang === 'vi' ? 'Tên mỗi ô bên dưới là câu mẫu. Xóa trống ô nào thì trang dùng lại câu mẫu đó.' : 'Tên mỗi ô bên dưới là câu mẫu tiếng Việt.'}</p></div>}
             {!fields.length && <p className="ad-hint">Không có câu nào khớp.</p>}
             {lang === 'en' && !fields.some(hasText) && <p className="ad-hint">Phần này không có chữ cần dịch.</p>}
-            <UploadingContext value={trackUpload}>
+            <UploadingContext value={trackUpload}><PagesContext value={pagesOf(draft)}>
             <Fields lang={lang} fields={fields} value={draft[section.id]} onExpired={expire} onChange={(update) => { setNote(null); setDraft((d) => ({ ...d, [section.id]: update(d[section.id]) })); }} />
-            </UploadingContext>
+            </PagesContext></UploadingContext>
           </div>
         )}
         {tab === 'messages' && <Messages messages={messages} setMessages={(next) => { handled.current++; setMessages(next); }} fail={fail} />}

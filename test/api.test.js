@@ -399,3 +399,38 @@ test('nâng cấp từ bản cũ: chân trang giữ mô tả của chủ trang',
   assert.equal(footer.text, 'Lan sửa điện thoại tại Huế');
   assert.equal(footer.helpButton, 'Nhắn Zalo');
 });
+
+test('liên kết trong bài viết', async (t) => {
+  const { badLinks, parseArticle, plainOf, splitLinks } = await import('../src/site/article.js');
+  assert.deepEqual(splitLinks('Xem [bài này](/bai-viet/a) nhé'), [{ text: 'Xem ' }, { text: 'bài này', url: '/bai-viet/a' }, { text: ' nhé' }]);
+  assert.deepEqual(splitLinks('(https://a.vn/b?c=1).'), [{ text: '(' }, { text: 'https://a.vn/b?c=1', url: 'https://a.vn/b?c=1' }, { text: ').' }]);
+  assert.equal(splitLinks('[Wiki](https://vi.wikipedia.org/wiki/A_(b))')[0].url, 'https://vi.wikipedia.org/wiki/A_(b)');
+  assert.deepEqual(splitLinks('mảng [1] và (2)'), [{ text: 'mảng [1] và (2)' }]);
+  assert.equal(plainOf('**Xem** [chỗ này](/a)'), 'Xem chỗ này');
+  assert.equal(parseArticle('## Xem [chỗ này](https://a.vn)')[0].id, 'xem-cho-nay');
+  assert.deepEqual(badLinks('[a](javascript:alert(1)) [b](https://a.vn) [c](khong)'), ['javascript:alert(1)', 'khong']);
+
+  const { createServer } = await import('vite');
+  const vite = await createServer({ server: { middlewareMode: true, ws: false }, appType: 'custom', logLevel: 'error' });
+  t.after(() => vite.close());
+  const { render } = await vite.ssrLoadModule('/src/entry-server.jsx');
+  const { read, save, pageOf } = await signedIn(t);
+  const content = await read();
+  // Bài mẫu: liên kết nào cũng mở được, ở cả hai ngôn ngữ.
+  for (const post of content.blog.items) for (const lang of ['vi', 'en']) {
+    const html = render(pageOf(linkTo(lang, 'blog', post.slug)));
+    const links = [...html.match(/<article class="article">.*?<\/article>/s)[0].matchAll(/<a href="([^"]+)"/g)].map((m) => m[1]);
+    assert.ok(links.length >= 2, post.title);
+    for (const href of links.filter((h) => h.startsWith('/'))) { assert.ok(pageOf(href), href); assert.equal(href.startsWith('/en/'), lang === 'en', href); }
+    assert.ok(!/\]\(|<span>https?:/.test(html), post.title);
+  }
+  const post = content.blog.items[0];
+  post.body = '**Xem [mở khóa](/dich-vu/mo-khoa-tai-khoan) trước**\n\n- [xấu](javascript:alert(1))\n- [ngoài](https://a.vn/?x="><b>)\n- [**đậm**](tel:0912)\n- [ẩn](/dich-vu/quang-cao-tiktok)';
+  content.services.items.find((s) => s.slug === 'quang-cao-tiktok').hidden = true;
+  await save(content);
+  const html = render(pageOf(linkTo('vi', 'blog', post.slug))).match(/<article class="article">.*?<\/article>/s)[0];
+  assert.match(html, /<strong>Xem <a href="\/dich-vu\/mo-khoa-tai-khoan">mở khóa<\/a> trước<\/strong>/);
+  assert.match(html, /<a href="https:\/\/a\.vn\/\?x=&quot;&gt;&lt;b&gt;" target="_blank" rel="noreferrer">ngoài<\/a>/);
+  assert.match(html, /<a href="tel:0912"><strong>đậm<\/strong><\/a>/);
+  assert.ok(!html.includes('javascript:') && !html.includes('quang-cao-tiktok') && html.includes('xấu') && html.includes('ẩn'));
+});

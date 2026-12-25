@@ -45,7 +45,7 @@ Thêm dịch vụ hoặc bài viết trong trang quản trị là có ngay trang
 Cách soạn chữ:
 
 - Tiêu đề: đặt chữ giữa hai dấu `*` để tô màu chính, ví dụ `Bạn cần *việc gì*?`
-- Bài viết: `## ` là tiêu đề, `- ` là gạch đầu dòng, `1. ` là đánh số, `**chữ đậm**`, dòng trống tách đoạn
+- Bài viết: `## ` là tiêu đề, `- ` là gạch đầu dòng, `1. ` là đánh số, `**chữ đậm**`, `[chữ](địa chỉ)` là liên kết (có nút **Chèn liên kết**), dòng trống tách đoạn
 
 ## Sửa gì ở đâu trong trang quản trị
 

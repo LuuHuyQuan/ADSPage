@@ -74,6 +74,9 @@
 .ad-heading:not(:first-child) { padding-top: 1.2rem; border-top: 1px solid var(--line); }
 .ad-hidden { padding: 0 .5rem; border-radius: 5px; background: #e3e5e9; font-size: .82rem; font-weight: 500; }
 .ad-field input[type=color] { width: 74px; height: 46px; margin: 0; padding: 4px; cursor: pointer; }
+.ad-link-btn { margin-top: .5rem; }
+.ad-link { display: grid; gap: .9rem; margin-top: .5rem; padding: 1rem; border: 1px solid var(--line); border-radius: 8px; background: var(--soft); }
+.ad-link .ad-field select { max-width: 100%; }
 @media (max-width: 800px) {
   .ad { grid-template-columns: minmax(0, 1fr); align-content: start; }
   .ad aside { z-index: 5; height: auto; padding: .8rem; }
